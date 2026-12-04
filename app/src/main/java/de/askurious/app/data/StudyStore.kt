@@ -100,10 +100,14 @@ class StudyStore internal constructor(private val prefs: SharedPreferences, priv
 
     fun get(code: String): Study? = all().firstOrNull { it.code == code }
 
-    /** Adds the study or replaces the one with the same code. */
+    /**
+     * Adds the study or replaces the one with the same code. Written at once (commit, not apply): the server has
+     * just handed out its secret, and a phone that stops right after must not lose the only copy of it. A failed
+     * write throws an IOException, and the join says it failed.
+     */
     fun put(study: Study): Unit = synchronized(SealedText.LOCK) {
         val rest = all().filterNot { it.code == study.code }
-        save(rest + study)
+        save(rest + study, durable = true)
     }
 
     /**
@@ -124,7 +128,7 @@ class StudyStore internal constructor(private val prefs: SharedPreferences, priv
 
     fun remove(code: String): Unit = synchronized(SealedText.LOCK) { save(all().filterNot { it.code == code }) }
 
-    private fun save(studies: List<Study>) {
+    private fun save(studies: List<Study>, durable: Boolean = false) {
         val stored = read()
         if (stored == null) {
             // a stored text that cannot be read stays as it is (the secrets of the other studies are in it): what changes
@@ -134,10 +138,10 @@ class StudyStore internal constructor(private val prefs: SharedPreferences, priv
                 if (studies.isEmpty()) return
                 throw java.io.IOException("The stored studies cannot be read")
             }
-            if (studies.isEmpty()) pending.remove() else pending.write(JSONArray(studies.map { it.toJson() }).toString())
+            if (studies.isEmpty()) pending.remove() else pending.write(JSONArray(studies.map { it.toJson() }).toString(), durable)
             return
         }
-        text.write(JSONArray(studies.map { it.toJson() }).toString())
+        text.write(JSONArray(studies.map { it.toJson() }).toString(), durable)
         // what is left of the earlier list: only the entries whose secret cannot be opened
         val kept = stored?.kept ?: return
         prefs.edit { if (kept.isEmpty()) remove(KEY) else putString(KEY, JSONArray(kept).toString()) }

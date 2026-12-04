@@ -108,12 +108,13 @@ internal fun MainActivity.JoinScreen(initial: String, onDone: () -> Unit) {
         // a pasted link without its code says so, as a scanned one does (UI/UX audit 2026-10-29, AND-06)
         val clean = joinCode(c) ?: run { if (c.isNotBlank()) message = getString(R.string.link_no_code); return }
         scanUnusable = false
-        val at = joinServer(c, BuildConfig.DEBUG) ?: Api.defaultServer
+        val at = joinTarget(c, BuildConfig.DEBUG, Api.defaultServer)
         code = clean
-        server = at
+        server = at ?: c.trim().substringBefore("/j/") // named in the refusal
         infoText = null
-        // a server that is not one of Askurious: refused before it is asked anything (audit 2026-10-13, AN-1)
-        if (!Api.isKnown(at)) {
+        // a server that is not one of Askurious, or a link this app does not follow: refused before anyone is
+        // asked anything (audit 2026-10-13, AN-1)
+        if (at == null || !Api.isKnown(at)) {
             message = errorText(ApiError(Api.FOREIGN))
             return
         }

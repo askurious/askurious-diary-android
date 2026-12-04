@@ -127,4 +127,18 @@ class AnswerQueueTest {
         }
         assertTrue(AnswerQueue.stillToSend(listOf(item.copy(refusal = "expired"), item)))
     }
+
+    @Test
+    fun answersRefusedForGoodAreNotSentAgain() {
+        // a changed questionnaire sent again fetched its page anew at every sync
+        for (refusal in listOf("changed", "expired", "done", "unknown")) {
+            assertTrue(refusal, AnswerQueue.settled(item.copy(refusal = refusal)))
+        }
+        assertFalse(AnswerQueue.settled(item))
+        for (refusal in listOf("paused", "unauthorised", "clock", "daily_limit", "unconfirmed")) {
+            assertFalse(refusal, AnswerQueue.settled(item.copy(refusal = refusal)))
+        }
+        // a refusal for now (a 401 with its own key) is tried again
+        assertFalse(AnswerQueue.settled(item.copy(refusal = "secret_unknown", refusedSince = 5L)))
+    }
 }
