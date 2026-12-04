@@ -352,6 +352,18 @@ class AnswerQueue internal constructor(private val prefs: SharedPreferences, sea
         fun mayStillPass(item: Item): Boolean = item.refusal == "paused"
 
         /**
+         * Whether [item] was refused for good and is not sent again: the server would refuse it the same way (done,
+         * expired, unknown, a changed questionnaire). It stays on the phone for clarification. Sent again are the
+         * answers never refused, those refused for now ([Fate.WAIT], with [Item.refusedSince]), and those a wrong
+         * clock, the daily limit or a missing confirmation held back. A changed questionnaire sent again would fetch
+         * its page anew at every sync.
+         */
+        fun settled(item: Item): Boolean =
+            item.refusal != null && item.refusedSince == null && item.refusal !in RETRIED
+
+        private val RETRIED = setOf("paused", "unauthorised", "clock", "daily_limit", "unconfirmed")
+
+        /**
          * Whether [items] still hold an answer that may reach the server: not refused yet, or refused only for now
          * ([mayStillPass]). Answers the server refused for good (done, expired, too old, a limit, a wrong clock) stay on
          * the phone for clarification but no longer hold up "Studie verlassen" (audit 2026-10-22, F-07: the leave was

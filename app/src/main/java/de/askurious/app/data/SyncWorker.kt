@@ -337,6 +337,7 @@ object Sync {
                 if (item.refusal != "expired") queue.replace(item.copy(refusal = "expired"))
                 continue
             }
+            if (AnswerQueue.settled(item)) continue // refused for good: kept for clarification, never sent again
             val error = try {
                 val reply = Api.offlineAnswer(study.server, study.secret, item)
                 if (AnswerQueue.acknowledged(reply)) {

@@ -149,4 +149,14 @@ class JoinCodeTest {
         assertNull(scannedJoinCode("k7qm2x--t3f9a"))
         assertNull(scannedJoinCode(""))
     }
+
+    @Test
+    fun aLinkThisAppDoesNotFollowNeverGoesToTheDefaultServer() {
+        val default = "https://ask.askurious.de"
+        assertEquals(default, joinTarget("k7qm2x", false, default))
+        assertEquals("https://other.example", joinTarget("https://other.example/j/k7qm2x", false, default))
+        assertNull(joinTarget("http://other.example/j/k7qm2x", false, default))
+        assertNull(joinTarget("https:///j/k7qm2x", false, default))
+        assertEquals("http://localhost:5060", joinTarget("http://localhost:5060/j/k7qm2x", true, default))
+    }
 }

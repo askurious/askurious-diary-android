@@ -38,6 +38,14 @@ private fun segments(uri: URI): List<String> = uri.path.orEmpty().split('/').fil
  * then the app's own server ([de.askurious.app.data.Api.defaultServer]) is meant. Only https, unless [allowHttp] (a
  * debug build, for a server on the computer).
  */
+/**
+ * The server to ask for the code in [text]: the one of a join link, the default one ([default]) for a code typed
+ * alone. Null for a link this app does not follow (http in a release build, no host): its code never goes to
+ * another server than the one the link names.
+ */
+fun joinTarget(text: String, allowHttp: Boolean, default: String): String? =
+    joinServer(text, allowHttp) ?: default.takeUnless { "://" in text }
+
 fun joinServer(text: String, allowHttp: Boolean): String? {
     val uri = try {
         URI(text.trim())
