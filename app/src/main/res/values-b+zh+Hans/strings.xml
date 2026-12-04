@@ -128,7 +128,7 @@
     <string name="joining">正在加入研究</string>
     <string name="more_actions">“%1$s”的更多操作</string>
     <string name="about_contact_title">联系方式</string>
-    <string name="about_contact">本应用及 Askurious 平台的提供方：</string>
+    <string name="about_contact">本应用及 Askurious 平台的运营方：</string>
     <string name="imprint">法律声明</string>
     <string name="allowed">已允许</string>
     <string name="today_at">今天 %1$s</string>
@@ -276,7 +276,7 @@
     <string name="about_provider_unit">亚琛工业大学（RWTH Aachen University）传播学教席</string>
     <string name="about_oss_english">这些库及其许可证以英文列出，与许可证文本一致。</string>
     <string name="about_oss_more">本应用还包含其他 AndroidX 和 Jetpack 库（例如 Room、SQLite、AppCompat、Fragment、emoji2、graphics-path），同样采用 Apache License 2.0。</string>
-    <string name="contact_team">联系研究团队</string>
+    <string name="contact_team">联系研究人员</string>
     <string name="copy_contact">复制联系方式</string>
     <string name="contact_unavailable">没有适用的应用。请复制联系方式。</string>
     <string name="contact_copied">联系方式已复制。</string>

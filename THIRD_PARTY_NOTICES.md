@@ -26,7 +26,7 @@ The full texts ship with the app and are shown under "About the app" › licence
 
 | Font | File | Copyright | Licence |
 |---|---|---|---|
-| PT Serif Bold (logo and app icon) | `app/src/main/res/font/pt_serif_bold.ttf` (unmodified `PT_Serif-Web-Bold.ttf` of [google/fonts](https://github.com/google/fonts/tree/main/ofl/ptserif)) | © 2010 ParaType Ltd., Reserved Font Names "PT Sans", "PT Serif" and "ParaType" | SIL Open Font License 1.1 |
+| PT Serif Bold (the letter A of the app icon) | the outline of the letter in `app/src/main/res/drawable/ic_launcher_foreground.xml` (from `PT_Serif-Web-Bold.ttf` of [google/fonts](https://github.com/google/fonts/tree/main/ofl/ptserif); the font file itself is no longer shipped) | © 2010 ParaType Ltd., Reserved Font Names "PT Sans", "PT Serif" and "ParaType" | SIL Open Font License 1.1 |
 
 Further AndroidX and Jetpack libraries come in as transitive dependencies of the ones above (for example Room, SQLite, AppCompat, Fragment, emoji2, graphics-path; © The Android Open Source Project); they are under the Apache License 2.0 as well, and the app says so below its list of libraries.
 

@@ -135,7 +135,7 @@
     <string name="joining">Joining the study</string>
     <string name="more_actions">More actions for “%1$s”</string>
     <string name="about_contact_title">Contact</string>
-    <string name="about_contact">Provider of the app and of the Askurious platform:</string>
+    <string name="about_contact">Operator of the app and of the Askurious platform:</string>
     <string name="imprint">Legal notice</string>
     <string name="allowed">Allowed</string>
     <string name="today_at">today, %1$s</string>
@@ -288,7 +288,7 @@
     <string name="time_span" translatable="false">%1$s–%2$s</string>
     <!-- a numbered step of the permission screen: "1. Notifications" (B31) -->
     <string name="ready_step" translatable="false">%1$d. %2$s</string>
-    <string name="contact_team">Contact study team</string>
+    <string name="contact_team">Contact the researchers</string>
     <string name="copy_contact">Copy contact</string>
     <string name="contact_unavailable">No suitable app is available. Copy the contact details instead.</string>
     <string name="contact_copied">Contact copied.</string>

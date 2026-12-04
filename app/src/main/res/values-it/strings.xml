@@ -142,7 +142,7 @@
     <string name="joining">Adesione in corso</string>
     <string name="more_actions">Altre azioni per «%1$s»</string>
     <string name="about_contact_title">Contatto</string>
-    <string name="about_contact">Fornitore dell’app e della piattaforma Askurious:</string>
+    <string name="about_contact">Gestore dell’app e della piattaforma Askurious:</string>
     <string name="imprint">Note legali</string>
     <string name="allowed">Consentito</string>
     <string name="today_at">oggi, %1$s</string>
@@ -292,7 +292,7 @@
     <string name="about_provider_unit">Cattedra di Scienze della comunicazione, RWTH Aachen University</string>
     <string name="about_oss_english">Le librerie e le loro licenze sono indicate in inglese, come nei testi delle licenze.</string>
     <string name="about_oss_more">L’app contiene anche altre librerie AndroidX e Jetpack (ad esempio Room, SQLite, AppCompat, Fragment, emoji2, graphics-path), sotto la Apache License 2.0.</string>
-    <string name="contact_team">Contatta il gruppo di ricerca</string>
+    <string name="contact_team">Contatta i ricercatori</string>
     <string name="copy_contact">Copia contatto</string>
     <string name="contact_unavailable">Nessuna app adatta disponibile. Copi i recapiti.</string>
     <string name="contact_copied">Contatto copiato.</string>

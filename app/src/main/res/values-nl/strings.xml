@@ -135,7 +135,7 @@
     <string name="joining">Bezig met deelnemen</string>
     <string name="more_actions">Meer acties voor ‘%1$s’</string>
     <string name="about_contact_title">Contact</string>
-    <string name="about_contact">Aanbieder van de app en van het platform Askurious:</string>
+    <string name="about_contact">Beheerder van de app en van het platform Askurious:</string>
     <string name="imprint">Colofon</string>
     <string name="allowed">Toegestaan</string>
     <string name="today_at">vandaag, %1$s</string>
@@ -284,7 +284,7 @@
     <string name="about_provider_unit">Leerstoel Communicatiewetenschap, RWTH Aachen University</string>
     <string name="about_oss_english">De bibliotheken en hun licenties staan in het Engels, net als de licentieteksten.</string>
     <string name="about_oss_more">De app bevat ook andere bibliotheken van AndroidX en Jetpack (bijvoorbeeld Room, SQLite, AppCompat, Fragment, emoji2, graphics-path), onder de Apache License 2.0.</string>
-    <string name="contact_team">Contact met het onderzoeksteam</string>
+    <string name="contact_team">Contact met de onderzoekers</string>
     <string name="copy_contact">Contact kopiëren</string>
     <string name="contact_unavailable">Geen geschikte app beschikbaar. Kopieer de contactgegevens.</string>
     <string name="contact_copied">Contact gekopieerd.</string>
