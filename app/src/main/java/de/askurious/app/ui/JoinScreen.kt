@@ -1,9 +1,11 @@
 package de.askurious.app.ui
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.Settings
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -228,7 +230,12 @@ internal fun MainActivity.JoinScreen(initial: String, onDone: () -> Unit) {
                     )
                     Button(onClick = { lookUp(code) }, enabled = !busy && code.isNotBlank()) { Text(stringResource(R.string.look_up)) }
                     // a typed code: the field is ready at once (a link fills it and looks it up by itself)
-                    LaunchedEffect(Unit) { if (initial.isBlank() && !cameraRefused) runCatching { focus.requestFocus() } }
+                    // not with TalkBack: there the title of the page takes the focus and is read out (PageHeader announce);
+                    // the field would take it away at once and the title would not be heard (UX review 2026-12, E51)
+                    LaunchedEffect(Unit) {
+                        val reader = (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager)?.isTouchExplorationEnabled == true
+                        if (initial.isBlank() && !cameraRefused && !reader) runCatching { focus.requestFocus() }
+                    }
                 } else {
                     Text(i.optString("title"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
                     i.optString("description").takeIf { it.isNotBlank() }?.let { Text(it) }

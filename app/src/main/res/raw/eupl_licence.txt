@@ -9,8 +9,8 @@ The official German text is in LICENSE.de.txt.
 
 Parts NOT licensed under the EUPL-1.2. They keep their own licences or terms, and the EUPL does not extend to them:
 
-- app/src/main/res/font/pt_serif_bold.ttf: PT Serif, SIL Open Font License 1.1
-  (app/src/main/res/raw/pt_serif_licence.txt).
+- the letter A of PT Serif Bold drawn in app/src/main/res/drawable/ic_launcher_foreground.xml (the app icon):
+  SIL Open Font License 1.1 (app/src/main/res/raw/pt_serif_licence.txt).
 - app/src/main/res/raw/apache_license_2_0.txt, pt_serif_licence.txt and notices.txt: licence texts and notices of
   others, shipped with the app as they are.
 - gradlew, gradlew.bat and gradle/wrapper/**: © Gradle, Inc. and contributors, Apache License 2.0.

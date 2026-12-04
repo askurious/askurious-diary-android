@@ -135,7 +135,7 @@
     <string name="joining">Çalışmaya katılınıyor</string>
     <string name="more_actions">“%1$s” için diğer işlemler</string>
     <string name="about_contact_title">İletişim</string>
-    <string name="about_contact">Uygulamanın ve Askurious platformunun sağlayıcısı:</string>
+    <string name="about_contact">Uygulamanın ve Askurious platformunun işletmecisi:</string>
     <string name="imprint">Künye</string>
     <string name="allowed">İzin verildi</string>
     <string name="today_at">bugün, %1$s</string>
@@ -284,7 +284,7 @@
     <string name="about_provider_unit">İletişim Bilimi Kürsüsü, RWTH Aachen University</string>
     <string name="about_oss_english">Kütüphaneler ve lisansları, lisans metinlerinde olduğu gibi İngilizce belirtilmiştir.</string>
     <string name="about_oss_more">Uygulamada başka AndroidX ve Jetpack kütüphaneleri de (örneğin Room, SQLite, AppCompat, Fragment, emoji2, graphics-path) Apache License 2.0 altında yer alır.</string>
-    <string name="contact_team">Araştırma ekibiyle iletişim kur</string>
+    <string name="contact_team">Araştırmacılarla iletişim kur</string>
     <string name="copy_contact">İletişim bilgisini kopyala</string>
     <string name="contact_unavailable">Uygun uygulama yok. İletişim bilgilerini kopyalayın.</string>
     <string name="contact_copied">İletişim bilgisi kopyalandı.</string>

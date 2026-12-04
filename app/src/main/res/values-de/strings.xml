@@ -135,7 +135,7 @@
     <string name="joining">Beitritt läuft</string>
     <string name="more_actions">Weitere Aktionen für „%1$s“</string>
     <string name="about_contact_title">Kontakt</string>
-    <string name="about_contact">Anbieter der App und der Plattform Askurious:</string>
+    <string name="about_contact">Betreiber der App und der Plattform Askurious:</string>
     <string name="imprint">Impressum</string>
     <string name="allowed">Erlaubt</string>
     <string name="today_at">heute, %1$s</string>
@@ -284,7 +284,7 @@
     <string name="about_provider_unit">Lehrstuhl für Kommunikationswissenschaft, RWTH Aachen University</string>
     <string name="about_oss_english">Die Bibliotheken und ihre Lizenzen sind auf Englisch genannt, wie in den Lizenztexten.</string>
     <string name="about_oss_more">Weitere Bibliotheken von AndroidX und Jetpack (zum Beispiel Room, SQLite, AppCompat, Fragment, emoji2, graphics-path) sind ebenfalls in der App, unter der Apache License 2.0.</string>
-    <string name="contact_team">Studienteam kontaktieren</string>
+    <string name="contact_team">Die Forschenden kontaktieren</string>
     <string name="copy_contact">Kontakt kopieren</string>
     <string name="contact_unavailable">Keine passende App verfügbar. Kopieren Sie stattdessen die Kontaktdaten.</string>
     <string name="contact_copied">Kontakt kopiert.</string>

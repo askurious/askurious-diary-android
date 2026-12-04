@@ -163,7 +163,7 @@
     <string name="joining">جارٍ الانضمام إلى الدراسة</string>
     <string name="more_actions">إجراءات أخرى لـ «%1$s»</string>
     <string name="about_contact_title">التواصل</string>
-    <string name="about_contact">مزوّد التطبيق ومنصة Askurious:</string>
+    <string name="about_contact">مشغّل التطبيق ومنصة Askurious:</string>
     <string name="imprint">البيانات القانونية</string>
     <string name="allowed">مسموح</string>
     <string name="today_at">اليوم، %1$s</string>
@@ -316,7 +316,7 @@
     <string name="about_provider_unit">كرسي علوم الاتصال، جامعة RWTH آخن</string>
     <string name="about_oss_english">تُذكر المكتبات وتراخيصها باللغة الإنجليزية، كما في نصوص التراخيص.</string>
     <string name="about_oss_more">يتضمّن التطبيق أيضًا مكتبات أخرى من AndroidX وJetpack (مثل Room وSQLite وAppCompat وFragment وemoji2 وgraphics-path)، بموجب Apache License 2.0.</string>
-    <string name="contact_team">التواصل مع فريق الدراسة</string>
+    <string name="contact_team">التواصل مع الباحثين</string>
     <string name="copy_contact">نسخ بيانات الاتصال</string>
     <string name="contact_unavailable">لا يوجد تطبيق مناسب. انسخ بيانات الاتصال بدلاً من ذلك.</string>
     <string name="contact_copied">تم نسخ بيانات الاتصال.</string>

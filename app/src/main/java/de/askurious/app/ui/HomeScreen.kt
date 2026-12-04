@@ -28,6 +28,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +37,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +65,7 @@ import de.askurious.app.data.Study
  * from arriving. [selected]: the study whose page stands beside the list (window size class "expanded", UX audit
  * 2026-10-16, B34); its card is marked, and the snackbar of [say] shows on that page ([snackbar] null).
  */
+@OptIn(ExperimentalMaterial3Api::class)  // PullToRefreshBox
 @Composable
 internal fun MainActivity.HomeScreen(
     onJoin: () -> Unit, onAbout: () -> Unit, onStudy: (Study) -> Unit, allowNotifications: () -> Unit, snackbar: SnackbarHostState?,
@@ -88,69 +91,75 @@ internal fun MainActivity.HomeScreen(
         snackbarHost = { snackbar?.let { MessageHost(it) } },
     ) { pad ->
         val (now, ended) = grouped(studies) { it.today() }
-        LazyColumn(
-            // one column of at most 640 dp, in the middle of a wide screen (B34)
-            Modifier.padding(pad).consumeWindowInsets(pad).fillMaxSize().pageWidth().padding(horizontal = 16.dp),
-            // room below the last card for the button that floats over the list
-            contentPadding = PaddingValues(bottom = 88.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+        // pulled down, the list updates the studies, as the button "Studien aktualisieren" does (UX review 2026-12, E50)
+        PullToRefreshBox(
+            isRefreshing = model.refreshing, onRefresh = model::refresh,
+            modifier = Modifier.padding(pad).consumeWindowInsets(pad).fillMaxSize(),
         ) {
-            item {
-                Text(
-                    stringResource(R.string.my_studies), style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(top = 4.dp).semantics { heading() },
-                )
-            }
-            // what keeps the prompts from arriving (on time), right below the heading and before the cards, in
-            // view after a cold start also with many studies (audit A1, SA3; UX audit 2026-10-16, B1); nothing while
-            // all is well
-            if (studies.isNotEmpty()) item(key = "readiness") { Readiness(studies, allowNotifications) }
-            if (studies.isNotEmpty()) item(key = "sync-status") {
-                val success = model.syncState.first
-                if (success > 0) Text(stringResource(R.string.sync_time, java.time.Instant.ofEpochMilli(success).atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.SHORT))))
-                if (model.syncState.second) Message(stringResource(R.string.sync_failed), error = true)
-                TextButton(enabled = !model.refreshing, onClick = model::refresh) { Text(stringResource(R.string.refresh_studies)) }
-            }
-            // the wrong clock with the way to set it (B29)
-            if (model.clockOff) item(key = "notice-clock") {
-                Notice(stringResource(R.string.clock_off), Icons.Outlined.Warning, stringResource(R.string.date_settings_open)) { openDateSettings() }
-            }
-            // the stored studies cannot be opened now (the Keystore failed): nothing was lost, the app tries again
-            // (audit 2026-10-18, AND-05); a study joined meanwhile is kept apart and shows below
-            if (model.studiesUnreadable) item(key = "notice-studies") {
-                Notice(stringResource(R.string.studies_unreadable), Icons.Outlined.Warning, stringResource(R.string.retry)) { model.reload() }
-            }
-            // the queue of all studies cannot be read: said once here, not on every card (B10)
-            if (model.queueUnreadable) item(key = "notice-queue") {
-                Notice(stringResource(R.string.queue_unreadable), Icons.Outlined.Warning, stringResource(R.string.queue_discard), primary = false) {
-                    confirmDiscard = true
+            LazyColumn(
+                // one column of at most 640 dp, in the middle of a wide screen (B34)
+                Modifier.fillMaxSize().pageWidth().padding(horizontal = 16.dp),
+                // room below the last card for the button that floats over the list
+                contentPadding = PaddingValues(bottom = 88.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                item {
+                    Text(
+                        stringResource(R.string.my_studies), style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.padding(top = 4.dp).semantics { heading() },
+                    )
                 }
-            }
-            // a study's server needs a newer app (config DIARY_MIN_APP_VERSION): the app keeps working, so a
-            // neutral notice below the ones that stop the prompts (B1)
-            if (studies.any { it.needsUpdate(BuildConfig.VERSION_CODE) }) item(key = "notice-update") {
-                Notice(stringResource(R.string.update_app), Icons.Outlined.Info, stringResource(R.string.update_button), error = false) {
-                    // the Play Store opens this link itself; without it the browser shows the page
-                    openOther(Intent(Intent.ACTION_VIEW, "https://play.google.com/store/apps/details?id=$packageName".toUri()))
+                // what keeps the prompts from arriving (on time), right below the heading and before the cards, in
+                // view after a cold start also with many studies (audit A1, SA3; UX audit 2026-10-16, B1); nothing while
+                // all is well
+                if (studies.isNotEmpty()) item(key = "readiness") { Readiness(studies, allowNotifications) }
+                if (studies.isNotEmpty()) item(key = "sync-status") {
+                    val success = model.syncState.first
+                    if (success > 0) Text(stringResource(R.string.sync_time, java.time.Instant.ofEpochMilli(success).atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.SHORT))))
+                    if (model.syncState.second) Message(stringResource(R.string.sync_failed), error = true)
+                    TextButton(enabled = !model.refreshing, onClick = model::refresh) { Text(stringResource(R.string.refresh_studies)) }
                 }
-            }
-            if (studies.isEmpty() && model.loaded && !model.studiesUnreadable) item {
-                Column(Modifier.padding(top = 32.dp)) {
-                    Text(stringResource(R.string.no_studies))
-                    Spacer(Modifier.height(16.dp))
-                    Button(onClick = onJoin) { Text(stringResource(R.string.join_study)) }
+                // the wrong clock with the way to set it (B29)
+                if (model.clockOff) item(key = "notice-clock") {
+                    Notice(stringResource(R.string.clock_off), Icons.Outlined.Warning, stringResource(R.string.date_settings_open)) { openDateSettings() }
                 }
+                // the stored studies cannot be opened now (the Keystore failed): nothing was lost, the app tries again
+                // (audit 2026-10-18, AND-05); a study joined meanwhile is kept apart and shows below
+                if (model.studiesUnreadable) item(key = "notice-studies") {
+                    Notice(stringResource(R.string.studies_unreadable), Icons.Outlined.Warning, stringResource(R.string.retry)) { model.reload() }
+                }
+                // the queue of all studies cannot be read: said once here, not on every card (B10)
+                if (model.queueUnreadable) item(key = "notice-queue") {
+                    Notice(stringResource(R.string.queue_unreadable), Icons.Outlined.Warning, stringResource(R.string.queue_discard), primary = false) {
+                        confirmDiscard = true
+                    }
+                }
+                // a study's server needs a newer app (config DIARY_MIN_APP_VERSION): the app keeps working, so a
+                // neutral notice below the ones that stop the prompts (B1)
+                if (studies.any { it.needsUpdate(BuildConfig.VERSION_CODE) }) item(key = "notice-update") {
+                    Notice(stringResource(R.string.update_app), Icons.Outlined.Info, stringResource(R.string.update_button), error = false) {
+                        // the Play Store opens this link itself; without it the browser shows the page
+                        openOther(Intent(Intent.ACTION_VIEW, "https://play.google.com/store/apps/details?id=$packageName".toUri()))
+                    }
+                }
+                if (studies.isEmpty() && model.loaded && !model.studiesUnreadable) item {
+                    Column(Modifier.padding(top = 32.dp)) {
+                        Text(stringResource(R.string.no_studies))
+                        Spacer(Modifier.height(16.dp))
+                        Button(onClick = onJoin) { Text(stringResource(R.string.join_study)) }
+                    }
+                }
+                // running and not yet over on top, the ended ones under a heading of their own (audit A20); the version of
+                // the app is no longer at the end of the list but under "About the app" (B30)
+                items(now, key = { it.code }) { ListTheme(it.look) { StudyCard(it, it.code == selected, say) { onStudy(it) } } }
+                if (ended.isNotEmpty()) item(key = "ended") {
+                    Text(
+                        stringResource(R.string.ended_group), style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(top = 12.dp).semantics { heading() },
+                    )
+                }
+                items(ended, key = { it.code }) { ListTheme(it.look) { StudyCard(it, it.code == selected, say) { onStudy(it) } } }
             }
-            // running and not yet over on top, the ended ones under a heading of their own (audit A20); the version of
-            // the app is no longer at the end of the list but under "About the app" (B30)
-            items(now, key = { it.code }) { ListTheme(it.look) { StudyCard(it, it.code == selected, say) { onStudy(it) } } }
-            if (ended.isNotEmpty()) item(key = "ended") {
-                Text(
-                    stringResource(R.string.ended_group), style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 12.dp).semantics { heading() },
-                )
-            }
-            items(ended, key = { it.code }) { ListTheme(it.look) { StudyCard(it, it.code == selected, say) { onStudy(it) } } }
         }
     }
     if (confirmDiscard) {
@@ -283,7 +292,7 @@ private fun MainActivity.StudyCard(study: Study, selected: Boolean, say: Say, on
             // the transfers only while answers wait; the receipts of those sent are on the study's page (B26)
             val n = model.waiting[study.code] ?: 0
             if (n > 0) {
-                Message(pluralStringResource(R.plurals.answers_waiting, n, n))
+                Message(pluralStringResource(R.plurals.answers_waiting, n, n), live = false)
                 // one such button per card: its name says whose transfers it opens (A08)
                 val name = stringResource(R.string.transmissions_for, study.title)
                 TextButton(onClick = { transmissions = true }, modifier = Modifier.semantics { contentDescription = name }) {

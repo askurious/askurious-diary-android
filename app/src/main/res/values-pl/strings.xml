@@ -149,7 +149,7 @@
     <string name="joining">Dołączanie do badania</string>
     <string name="more_actions">Więcej działań dla „%1$s”</string>
     <string name="about_contact_title">Kontakt</string>
-    <string name="about_contact">Dostawca aplikacji i platformy Askurious:</string>
+    <string name="about_contact">Operator aplikacji i platformy Askurious:</string>
     <string name="imprint">Nota prawna</string>
     <string name="allowed">Zezwolono</string>
     <string name="today_at">dziś, %1$s</string>
@@ -300,7 +300,7 @@
     <string name="about_provider_unit">Katedra Nauk o Komunikacji, RWTH Aachen University</string>
     <string name="about_oss_english">Biblioteki i ich licencje podano po angielsku, tak jak w tekstach licencji.</string>
     <string name="about_oss_more">Aplikacja zawiera też inne biblioteki AndroidX i Jetpack (na przykład Room, SQLite, AppCompat, Fragment, emoji2, graphics-path), na licencji Apache License 2.0.</string>
-    <string name="contact_team">Skontaktuj się z zespołem badania</string>
+    <string name="contact_team">Skontaktuj się z badaczami</string>
     <string name="copy_contact">Kopiuj kontakt</string>
     <string name="contact_unavailable">Brak odpowiedniej aplikacji. Proszę skopiować dane kontaktowe.</string>
     <string name="contact_copied">Kontakt skopiowany.</string>

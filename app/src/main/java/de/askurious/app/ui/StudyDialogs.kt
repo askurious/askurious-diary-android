@@ -59,9 +59,14 @@ fun DialogText(spacing: Dp = 12.dp, content: @Composable ColumnScope.() -> Unit)
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(spacing), content = content)
 }
 
+/**
+ * A line of state. [live]: TalkBack reads it out when it appears or changes (a result, a failure); a line that stands in
+ * a list or card from the start is read with it, not announced on its own (UX review 2026-12, E51).
+ */
 @Composable
-fun Message(text: String, error: Boolean = false) {
-    Text(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+fun Message(text: String, error: Boolean = false, live: Boolean = true) {
+    Text(text, if (live) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
+        color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
 }
 
 /**
@@ -89,21 +94,6 @@ fun Banner(
             HorizontalDivider(color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant)
         }
     }
-}
-
-@Composable
-fun StudyInformation(study: Study, close: () -> Unit) {
-    AlertDialog(onDismissRequest = close, title = { Text(stringResource(R.string.study_info)) }, text = {
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(study.title, Modifier.semantics { heading() })
-            if (study.summary.isNotBlank()) Text(study.summary)
-            if (study.contact.isNotBlank()) StudyContact(study.contact)
-            if (study.openEnd) Text(stringResource(R.string.open_end))
-            study.lastDay?.let { Text(stringResource(R.string.exit_until, it.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)))) }
-            for (module in study.modules) Text(module.name)
-            Text(stringResource(R.string.join_privacy))
-        }
-    }, confirmButton = { TextButton(onClick = close) { Text(stringResource(R.string.close)) } })
 }
 
 /**
@@ -172,7 +162,7 @@ fun TransmissionDetails(
     var discardFailed by remember { mutableStateOf(false) }
     AlertDialog(onDismissRequest = close, title = { Text(stringResource(R.string.transmissions)) }, text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (waiting.isEmpty()) Message(stringResource(R.string.no_waiting))
+            if (waiting.isEmpty()) Message(stringResource(R.string.no_waiting), live = false)
             // a refused answer: whom to ask about it (B5)
             if (waiting.any { it.refusal != null } && study.contact.isNotBlank()) StudyContact(study.contact)
             if (discardFailed) Message(stringResource(R.string.error), error = true)
@@ -186,7 +176,7 @@ fun TransmissionDetails(
                     null -> R.string.transfer_waiting
                     else -> R.string.transfer_retry
                 }
-                Message(stringResource(label))
+                Message(stringResource(label), live = false)
                 item.attempted?.let { Text(stringResource(R.string.last_attempt, date(it))) }
                 // only a refused answer can be discarded here; one that waits for a connection is sent by itself
                 if (item.refusal != null) TextButton(onClick = { discardFailed = false; confirm = item }) {

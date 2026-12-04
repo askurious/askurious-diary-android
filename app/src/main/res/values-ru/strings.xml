@@ -149,7 +149,7 @@
     <string name="joining">Присоединение к исследованию</string>
     <string name="more_actions">Другие действия для «%1$s»</string>
     <string name="about_contact_title">Контакты</string>
-    <string name="about_contact">Поставщик приложения и платформы Askurious:</string>
+    <string name="about_contact">Оператор приложения и платформы Askurious:</string>
     <string name="imprint">Выходные данные</string>
     <string name="allowed">Разрешено</string>
     <string name="today_at">сегодня, %1$s</string>
@@ -300,7 +300,7 @@
     <string name="about_provider_unit">Кафедра коммуникативистики, RWTH Aachen University</string>
     <string name="about_oss_english">Библиотеки и их лицензии указаны на английском языке, как и в текстах лицензий.</string>
     <string name="about_oss_more">Приложение также содержит другие библиотеки AndroidX и Jetpack (например, Room, SQLite, AppCompat, Fragment, emoji2, graphics-path) под лицензией Apache License 2.0.</string>
-    <string name="contact_team">Связаться с командой исследования</string>
+    <string name="contact_team">Связаться с исследователями</string>
     <string name="copy_contact">Копировать контакт</string>
     <string name="contact_unavailable">Нет подходящего приложения. Скопируйте контактные данные.</string>
     <string name="contact_copied">Контакт скопирован.</string>
