@@ -262,9 +262,10 @@ class AnswerQueue internal constructor(private val prefs: SharedPreferences, sea
             Fate.KEEP -> Unit
             Fate.WAIT -> replace(afterRefusal(item, now).copy(refusal = error?.key ?: "unauthorised"))
             Fate.CLOCK -> replace(item.copy(refusal = "clock"))
-            Fate.CHANGED -> replace(item.copy(refusal = "changed"))
+            // refused for good: no longer "refused for now", so it is not tried again for a week (AND-11)
+            Fate.CHANGED -> replace(item.copy(refusal = "changed", refusedSince = null))
             Fate.LIMIT -> replace(item.copy(refusal = "daily_limit"))
-            Fate.REVIEW -> replace(item.copy(refusal = error?.key ?: "unconfirmed"))
+            Fate.REVIEW -> replace(item.copy(refusal = error?.key ?: "unconfirmed", refusedSince = null))
         }
         return result
     }

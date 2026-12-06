@@ -170,7 +170,10 @@ object Shortcuts {
      */
     fun update(context: Context) {
         runCatching {
-            val studies = StudyStore(context).all()
+            val store = StudyStore(context)
+            // the studies cannot be read just now (the key store failed for a moment): no shortcut is taken for gone
+            if (store.unreadable()) return
+            val studies = store.all()
             val targets = synchronized(this) {
                 val all = targets(context)
                 // a study that is gone or over: nothing of it stays in the list (SEC-11)

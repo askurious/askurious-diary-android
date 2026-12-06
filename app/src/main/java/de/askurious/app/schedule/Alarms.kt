@@ -54,7 +54,12 @@ object Alarms {
      * ([notifyRinging] from its moment, [PromptLog.armedFor]): the next one is looked for after now only. Prompts the
      * phone never set an alarm for (those of the hours before a study was joined) are not posted.
      */
-    fun rearm(context: Context) {
+    fun rearm(context: Context): Unit = synchronized(lock) { rearmLocked(context) }
+
+    /** One at a time: an alarm, a sync and a change on the screen may rearm or post at the same moment (AND-7). */
+    private val lock = Any()
+
+    private fun rearmLocked(context: Context) {
         val log = PromptLog(context)
         catchUpFrom(log.armedFor(), System.currentTimeMillis())?.let { runCatching { notifyRinging(context, it) } }
         val am = context.getSystemService(AlarmManager::class.java)
@@ -106,7 +111,9 @@ object Alarms {
      * ring late (an inexact one minutes late, Doze longer): every prompt and reminder that rang since [at] is posted
      * too, once ([notifyRinging], AND-02). The time it really happened (the study's time) goes with the entry.
      */
-    fun notify(context: Context, at: Long) {
+    fun notify(context: Context, at: Long): Unit = synchronized(lock) { notifyLocked(context, at) }
+
+    private fun notifyLocked(context: Context, at: Long) {
         if (!mayPost(context)) return
         val studies = notifyRinging(context, at) ?: return
         notifyExits(context)
@@ -159,7 +166,8 @@ object Alarms {
     private fun pending(study: Study, module: Module, p: Prompt, now: Long, log: PromptLog, queue: AnswerQueue): Boolean =
         Schedule.open(module, p.due, now) && "${p.module}|${p.due}" !in study.completedPrompts &&
             !log.isOpened(study.code, module.key, p.due) && !log.isCompleted(study.code, module.key, p.due) &&
-            !queue.has(study.code, module.key, p.due)
+            // a queue that cannot be read now does not stop every notification: the prompt counts as not answered
+            !runCatching { queue.has(study.code, module.key, p.due) }.getOrDefault(false)
 
     /**
      * The moment from which [rearm] posts what the replaced alarm was set for: [armedFor] (the moment of the alarm
@@ -207,7 +215,7 @@ object Alarms {
             } ?: context.getString(R.string.notif_exit, name)
             val n = builder(context, channelOf(study), study.title, text, context.getString(R.string.notif_default)).setContentIntent(tap).build()
             try {
-                NotificationManagerCompat.from(context).notify(id, n)
+                NotificationManagerCompat.from(context).notify(tagOf(study.code), id, n)
                 log.exitNotified(study.code)
             } catch (e: SecurityException) {
                 // the permission was taken away after mayPost() checked it: nothing to post
@@ -252,13 +260,16 @@ object Alarms {
         val neutral = context.getString(if (reminder) R.string.notif_reminder else R.string.notif_default)
         // the reminder keeps the researchers' text, marked as a reminder (audit A26); the lock screen stays neutral
         val text = reminderText(module.notify, reminder, neutral) { context.getString(R.string.notif_reminder_of, it) }
-        // the notification goes when the prompt expires: at the real moment of its (study's time) expiry
+        // the notification goes when the prompt expires: at the real moment of its (study's time) expiry; one that has
+        // expired already is not posted (a timeout of 0 or less would keep it for good)
+        val left = if (module.expires > 0) study.realAt(p.due + module.expires * 60_000L) - System.currentTimeMillis() else null
+        if (left != null && left <= 0) return
         val n = builder(context, channelOf(study), study.title, text, neutral)
             .setContentIntent(tap)
-            .apply { if (module.expires > 0) setTimeoutAfter(study.realAt(p.due + module.expires * 60_000L) - System.currentTimeMillis()) }
+            .apply { if (left != null) setTimeoutAfter(left) }
             .build()
         try {
-            NotificationManagerCompat.from(context).notify(p.id, n)
+            NotificationManagerCompat.from(context).notify(tagOf(study.code), p.id, n)
         } catch (e: SecurityException) {
             // the permission was taken away after notify() checked it: nothing to post
         }
@@ -274,7 +285,25 @@ object Alarms {
         else -> notify
     }
 
-    fun cancel(context: Context, id: Int) = NotificationManagerCompat.from(context).cancel(id)
+    fun cancel(context: Context, code: String, id: Int) = NotificationManagerCompat.from(context).cancel(tagOf(code), id)
+
+    /**
+     * Every notification of the study [code] goes from the status bar (left, deleted, removed): its title and the
+     * researchers' text stay seen nowhere (AND-7). The tag is a digest of the code, never the code itself.
+     */
+    fun cancelStudy(context: Context, code: String) {
+        val tag = tagOf(code)
+        runCatching {
+            val manager = context.getSystemService(NotificationManager::class.java)
+            manager.activeNotifications.filter { it.tag == tag }.forEach { manager.cancel(it.tag, it.id) }
+        }
+    }
+
+    /** The tag of a study's notifications. Plain Kotlin for the tests. */
+    fun tagOf(code: String): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(("notif:" + code).toByteArray())
+        return "s" + digest.take(8).joinToString("") { "%02x".format(it) }
+    }
 
     internal fun dueOf(intent: Intent): Long = intent.getLongExtra(EXTRA_DUE, 0L)
 }
