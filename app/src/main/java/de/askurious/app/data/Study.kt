@@ -324,6 +324,9 @@ data class Study(
         .put("prompts_from", promptsFrom ?: JSONObject.NULL)
 
     companion object {
+        /** The most prompts or self-started answers a day the app takes from a study plan (the server allows 50). */
+        const val MAX_PER_DAY = 100
+
         /** How long the server may answer 401 before the app takes the study as deleted: three days. */
         const val UNAUTHORISED_GRACE_MS = 3L * 24 * 3600 * 1000
 
@@ -391,9 +394,10 @@ data class Study(
             val weekdays = weekdayList?.let { a -> (0 until a.length()).mapNotNull { k -> a.optInt(k, 0).takeIf { it in 1..7 } }.toSet() }
                 ?: (1..7).toSet()
             val trigger = when (t.optString("t")) {
-                "self" -> Trigger.Self(t.optString("label"), t.optInt("max_per_day", 0))
+                // bounds a study plan of the server never needs: extreme values could keep the phone busy (AND-9)
+                "self" -> Trigger.Self(t.optString("label"), t.optInt("max_per_day", 0).coerceIn(0, MAX_PER_DAY))
                 "random" -> Trigger.Random(
-                    perDay = t.optInt("per_day", 0),
+                    perDay = t.optInt("per_day", 0).coerceIn(0, MAX_PER_DAY),
                     windows = t.optJSONArray("windows")?.let { a ->
                         (0 until a.length()).mapNotNull { k ->
                             val w = a.optJSONArray(k) ?: return@mapNotNull null
@@ -402,7 +406,7 @@ data class Study(
                             start to end
                         }
                     } ?: emptyList(),
-                    minGap = t.optInt("min_gap", 0).coerceAtLeast(0),
+                    minGap = t.optInt("min_gap", 0).coerceIn(0, 24 * 60),
                     weekdays = weekdays,
                 )
                 else -> {
@@ -418,16 +422,16 @@ data class Study(
             val days = o.optJSONArray("days")
             // a prompted module that may also be started by the participant ("self" of the module); never on a
             // self module, which has its own label and limit
-            val selfStart = if (trigger.prompted) o.optJSONObject("self")?.let { Trigger.Self(it.optString("label"), it.optInt("max_per_day", 0).coerceAtLeast(0)) } else null
+            val selfStart = if (trigger.prompted) o.optJSONObject("self")?.let { Trigger.Self(it.optString("label"), it.optInt("max_per_day", 0).coerceIn(0, MAX_PER_DAY)) } else null
             return Module(
                 key = o.getString("key"),
                 name = o.optString("name"),
                 trigger = trigger,
-                expires = o.optInt("expires", 0),
+                expires = o.optInt("expires", 0).coerceIn(0, 7 * 24 * 60),
                 dayFrom = days?.optInt(0, 1) ?: 1,
                 dayTo = days?.optInt(1, Int.MAX_VALUE) ?: Int.MAX_VALUE,
                 notify = o.optString("notify"),
-                reminder = if (trigger.prompted) o.optInt("reminder", 0).coerceAtLeast(0) else 0,
+                reminder = if (trigger.prompted) o.optInt("reminder", 0).coerceIn(0, 24 * 60) else 0,
                 offline = o.optBoolean("offline", false),
                 selfStart = selfStart,
                 selfToday = o.optInt("self_today", 0).coerceAtLeast(0),

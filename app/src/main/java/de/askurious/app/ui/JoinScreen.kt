@@ -248,7 +248,7 @@ internal fun MainActivity.JoinScreen(initial: String, onDone: () -> Unit) {
                     if (modules != null && modules.length() > 0) {
                         SectionTitle(stringResource(R.string.study_modules))
                         for (k in 0 until modules.length()) {
-                            val m = modules.getJSONObject(k)
+                            val m = modules.optJSONObject(k) ?: continue  // a broken entry is left out, never a crash
                             val name = m.optString("name")
                             BulletText(
                                 when {

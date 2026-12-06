@@ -175,7 +175,7 @@ class MainModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
                 val store = StudyStore(context)
-                store.get(study.code)?.let { store.update(if (microphone) it.copy(allowMicrophone = false) else it.copy(allowLocation = false)) }
+                store.modify(study.code) { if (microphone) it.copy(allowMicrophone = false) else it.copy(allowLocation = false) }
             }
             reload()
         }
@@ -186,7 +186,7 @@ class MainModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
                 val store = StudyStore(context)
-                store.get(study.code)?.let { store.update(it.copy(sound = on)) }
+                store.modify(study.code) { it.copy(sound = on) }
             }
             reload()
         }

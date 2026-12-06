@@ -119,6 +119,18 @@ class StudyStore internal constructor(private val prefs: SharedPreferences, priv
         if (all.any { it.code == study.code }) save(all.map { if (it.code == study.code) study else it })
     }
 
+    /**
+     * Changes the stored study with this code in one step: read, [change] and written under the same lock, so a sync,
+     * a leave or a switch at the same time is never written over with an older copy. [change] returns null to leave
+     * it as it is; the result is the study as stored, null when it is not (or no longer) there.
+     */
+    fun modify(code: String, change: (Study) -> Study?): Study? = synchronized(SealedText.LOCK) {
+        val now = get(code) ?: return@synchronized null
+        val next = change(now) ?: return@synchronized null
+        update(next)
+        next
+    }
+
     /** Merge while holding the same lock as local changes. */
     fun synced(fetched: Study, sentQuiet: QuietFrom?): Study? = synchronized(SealedText.LOCK) {
         val fresh = Sync.merged(fetched, get(fetched.code), sentQuiet) ?: return@synchronized null

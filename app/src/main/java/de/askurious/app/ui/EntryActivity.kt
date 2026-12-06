@@ -211,7 +211,7 @@ class EntryActivity : ComponentActivity() {
         lifecycleScope.launch(Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
             runCatching {
                 val store = StudyStore(app)
-                store.get(c)?.let { store.update(if (microphone) it.copy(allowMicrophone = true) else it.copy(allowLocation = true)) }
+                store.modify(c) { if (microphone) it.copy(allowMicrophone = true) else it.copy(allowLocation = true) }
             }
         }
         asked.decide(true)
@@ -393,9 +393,12 @@ class EntryActivity : ComponentActivity() {
                 url = address
             } catch (e: ApiError) {
                 // the kept page is read from the files directory: not on the main thread
-                val kept = if (e.key == "offline") withContext(Dispatchers.IO) { keptPage(study, module, due) } else null
+                val found = if (e.key == "offline") withContext(Dispatchers.IO) { keptPage(study, module, due) } else null
+                found?.second?.let { error = it }  // the screen's state only on the main thread
+                val kept = found?.first
                 if (kept != null) {
                     clearWebState()
+                    webUsed(applicationContext, true)  // the kept page may set cookies and storage of the server's origin too
                     if (offlineStarted == 0L) offlineStarted = study.now()
                     offline = kept
                     session.state["offline_version"] = kept.version
@@ -432,13 +435,13 @@ class EntryActivity : ComponentActivity() {
         if (cleared) return
         cleared = true
         due?.let {
-            Alarms.cancel(this, Prompt(code, module, it, 0).id)
+            Alarms.cancel(this, code, Prompt(code, module, it, 0).id)
             // the log is sealed with the Keystore: written off the main thread, also when the screen goes meanwhile (AND-09)
             val app = applicationContext
             val (c, m) = code to module
             lifecycleScope.launch(Dispatchers.IO + kotlinx.coroutines.NonCancellable) { runCatching { PromptLog(app).opened(c, m, it) } }
         }
-        if (module == EXIT) Alarms.cancel(this, "$code|exit".hashCode())
+        if (module == EXIT) Alarms.cancel(this, code, "$code|exit".hashCode())
     }
 
     /**
@@ -448,9 +451,12 @@ class EntryActivity : ComponentActivity() {
     private fun toKeptPage() {
         val study = study ?: return
         lifecycleScope.launch {
-            val kept = withContext(Dispatchers.IO) { keptPage(study, module, due) } ?: return@launch
+            val found = withContext(Dispatchers.IO) { keptPage(study, module, due) }
+            found.second?.let { error = it }
+            val kept = found.first ?: return@launch
             if (cleared || offline != null) return@launch
             clearWebState()
+            webUsed(applicationContext, true)
             if (offlineStarted == 0L) offlineStarted = study.now()
             web = null
             url = null
@@ -517,30 +523,27 @@ class EntryActivity : ComponentActivity() {
      * expired or the limit is reached. Times are the study's (virtual for a fast-forward person). The entry part and
      * the exit questionnaire are always answered online.
      */
-    private fun keptPage(study: Study, module: String, due: Long?): OfflinePages.Page? {
-        if (module == "entry" || module == EXIT || !study.running) return null
-        val m = study.modules.firstOrNull { it.key == module && it.offline } ?: return null
-        val page = OfflinePages(this).usable(study.code, module) ?: return null
+    private fun keptPage(study: Study, module: String, due: Long?): Pair<OfflinePages.Page?, String?> {
+        val none = null to null
+        if (module == "entry" || module == EXIT || !study.running) return none
+        val m = study.modules.firstOrNull { it.key == module && it.offline } ?: return none
+        val page = OfflinePages(this).usable(study.code, module) ?: return none
         val now = study.now()
+        // the queue that cannot be read just now (the key store failed for a moment): no kept page, and no crash (AND-5)
+        val queue = AnswerQueue(this)
         if (due == null) {
             // started by the participant: a self module, or a prompted one that may also be started so
-            val t = m.selfTrigger ?: return null
-            if (t.maxPerDay > 0 && study.selfLeft(m, AnswerQueue(this).today(study, module, now)) == 0) {
-                error = getString(R.string.limit)
-                return null
+            val t = m.selfTrigger ?: return none
+            if (t.maxPerDay > 0) {
+                val today = runCatching { queue.today(study, module, now) }.getOrElse { return none }
+                if (study.selfLeft(m, today) == 0) return null to getString(R.string.limit)
             }
         } else {
-            if (m.trigger !is Trigger.Fixed && m.trigger !is Trigger.Random) return null
-            if (!Schedule.open(m, due, now)) {
-                error = getString(R.string.expired)
-                return null
-            }
-            if (AnswerQueue(this).has(study.code, module, due)) {
-                error = getString(R.string.offline_saved)
-                return null
-            }
+            if (m.trigger !is Trigger.Fixed && m.trigger !is Trigger.Random) return none
+            if (!Schedule.open(m, due, now)) return null to getString(R.string.expired)
+            if (runCatching { queue.has(study.code, module, due) }.getOrElse { return none }) return null to getString(R.string.offline_saved)
         }
-        return page
+        return page to null
     }
 
     /** Empties the cookies and the web storage of the WebView; returns when the cookies are gone. */
@@ -556,12 +559,10 @@ class EntryActivity : ComponentActivity() {
      * and web storage go too (AN-4). Not when another entry has started meanwhile (a new prompt opens a new screen,
      * and this one is destroyed only afterwards): that one's cookie must stay.
      */
-    private fun forgetWebState() {
+    internal fun forgetWebState() {
         if (current?.get() !== this) return
-        CookieManager.getInstance().apply {
-            removeAllCookies(null)
-            flush()
-        }
+        // flushed once the cookies are really gone: the removal runs on its own and ends later (AND-6)
+        CookieManager.getInstance().apply { removeAllCookies { flush() } }
         WebStorage.getInstance().deleteAllData()
         // the pages the WebView kept in its cache go too, not only at the start of the next entry (SEC-06); without a
         // WebView at hand the mark stays, and the app clears it when it is next opened ([clearWebData])
@@ -703,8 +704,17 @@ class EntryActivity : ComponentActivity() {
         saving = true
         lifecycleScope.launch {
             try {
-                withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
-                    AnswerQueue(this@EntryActivity).add(code, module, due, notified, offlineStarted, completed, page.version, form, offlineAnswerId, moduleName = StudyStore(this@EntryActivity).get(code)?.modules?.firstOrNull { it.key == module }?.name.orEmpty())
+                val kept = withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
+                    // a study deleted or removed meanwhile takes no answer: it would stay in the queue for good
+                    val stored = StudyStore(this@EntryActivity).get(code)?.takeIf { it.status != "left" } ?: return@withContext false
+                    AnswerQueue(this@EntryActivity).add(code, module, due, notified, offlineStarted, completed, page.version, form, offlineAnswerId, moduleName = stored.modules.firstOrNull { it.key == module }?.name.orEmpty())
+                    true
+                }
+                if (!kept) {
+                    forgetDraft()
+                    forgetWebState()
+                    finishAndRemoveTask()
+                    return@launch
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
@@ -1115,7 +1125,7 @@ class EntryActivity : ComponentActivity() {
 
     private fun changed() { if (!done) { session.dirty = true; session.state["dirty"] = true } }
     /** The draft of the open page goes, in memory and from the saved state, and nothing is unsent any more. */
-    private fun forgetDraft() {
+    internal fun forgetDraft() {
         session.dirty = false; session.state["dirty"] = false
         session.draft = null; session.keep(EntrySession.DRAFT, null)
     }
@@ -1213,12 +1223,36 @@ class EntryActivity : ComponentActivity() {
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
                     if (current?.get() != null || entryTaskOpen(app)) return@post
                     runCatching {
-                        CookieManager.getInstance().apply { removeAllCookies(null); flush() }
+                        CookieManager.getInstance().apply { removeAllCookies { flush() } }
                         WebStorage.getInstance().deleteAllData()
                         WebView(app).apply { clearCache(true); destroy() }
                         webUsed(app, false)
                     }
                 }
+            }
+        }
+
+        /**
+         * The study [code] went from the phone or was left: an entry of it that is still open, in the background or
+         * listed in "Recents" closes with its draft and its web data, so nothing of it can be sent or opened again
+         * (its own task: taskAffinity ""). Then what the WebView kept goes as with [clearWebData]. From any thread.
+         */
+        fun closeStudy(context: Context, code: String) {
+            val app = context.applicationContext
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                current?.get()?.takeIf { it.intent.getStringExtra(EXTRA_STUDY) == code }?.let { shown ->
+                    runCatching { shown.forgetDraft(); shown.forgetWebState() }
+                    current = null
+                    shown.finishAndRemoveTask()
+                }
+                runCatching {
+                    val manager = app.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+                    manager.appTasks.filter {
+                        val base = it.taskInfo.baseIntent
+                        base.component?.className == EntryActivity::class.java.name && base.getStringExtra(EXTRA_STUDY) == code
+                    }.forEach { it.finishAndRemoveTask() }
+                }
+                clearWebData(app)
             }
         }
 

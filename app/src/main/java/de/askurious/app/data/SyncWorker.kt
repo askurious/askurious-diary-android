@@ -146,9 +146,8 @@ object Sync {
      */
     suspend fun setQuiet(context: Context, study: Study, quiet: Quiet?): Unit = withContext(Dispatchers.IO) {
         val store = StudyStore(context)
-        val current = store.get(study.code) ?: return@withContext
-        val from = current.today().plusDays(1)
-        store.update(current.copy(quietPending = QuietFrom(from, quiet)))
+        val current = store.modify(study.code) { it.copy(quietPending = QuietFrom(it.today().plusDays(1), quiet)) }
+            ?: return@withContext
         Alarms.rearm(context)
         try {
             one(context, current)
@@ -164,10 +163,10 @@ object Sync {
      * app is closed or a sync is running ([merged] keeps it). The server hears of it with [leave].
      */
     fun markLeft(context: Context, study: Study) {
-        val store = StudyStore(context)
-        val current = store.get(study.code) ?: return
-        store.update(current.copy(status = "left", leavePending = true))
+        StudyStore(context).modify(study.code) { it.copy(status = "left", leavePending = true) } ?: return
+        de.askurious.app.ui.EntryActivity.closeStudy(context, study.code)  // an open entry of it sends nothing more
         Alarms.rearm(context)
+        Alarms.cancelStudy(context, study.code)
         Shortcuts.update(context)
     }
 
@@ -206,9 +205,7 @@ object Sync {
                 }
             },
         )
-        if (sent) store.get(study.code)?.takeIf { it.secret == study.secret }?.let {
-            store.update(it.copy(status = "left", leavePending = false))
-        }
+        if (sent) store.modify(study.code) { it.takeIf { s -> s.secret == study.secret }?.copy(status = "left", leavePending = false) }
         return sent
     }
 
@@ -247,10 +244,11 @@ object Sync {
         // the study's code goes from the list of failed updates too (SEC-04)
         runCatching { failedCodes(context).let { if (code in it) it.remove(code) } }
         Alarms.rearm(context)
+        Alarms.cancelStudy(context, code)
         Shortcuts.update(context)
-        // what the WebView kept of an entry (cookies, web storage, cache) goes with the study, unless an entry of
-        // another study is open now: that one's session must stay (SEC-06)
-        de.askurious.app.ui.EntryActivity.clearWebData(context)
+        // an entry of this study still open closes, and what the WebView kept of an entry (cookies, web storage,
+        // cache) goes with the study, unless an entry of another study is open now: that one's session must stay (SEC-06)
+        de.askurious.app.ui.EntryActivity.closeStudy(context, code)
     }
 
     /**
