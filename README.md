@@ -2,7 +2,7 @@
 
 The app for diary surveys of [Askurious](https://askurious.de) (German: Tagebuchstudie; experience sampling).
 Participants join a study with its QR code or join code, answer the entry part once, and then get the prompts of the study's modules as notifications, or start a report themselves.
-Server side in the [Askurious](https://github.com/askurious/askurious) repository: `app/diary.py`, `app/diary_api.py`.
+Server side in the [Askurious](https://github.com/askurious/askurious) repository: `app/diary/base.py` (the study and its prompts), `app/diary/api.py` and `app/diary/api_page.py` (the interface of the apps).
 
 ## How it works
 
