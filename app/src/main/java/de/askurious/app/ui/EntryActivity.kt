@@ -385,7 +385,7 @@ class EntryActivity : ComponentActivity() {
         askTeam = false
         lifecycleScope.launch {
             try {
-                val address = Api.absolute(intent.getStringExtra(EXTRA_ADDRESS) ?: Api.entry(study.server, study.secret, module, due, notified, reminded, session.entryId), study.server)
+                val address = Api.absolute(handedAddress() ?: Api.entry(study.server, study.secret, module, due, notified, reminded, session.entryId), study.server)
                 // a WebView without the main-frame message channel gets no page of the server ([outdatedWebView])
                 if (!mainFrameBridgeSupported()) { outdatedWebView(); return@launch }
                 clearWebState()
@@ -464,6 +464,17 @@ class EntryActivity : ComponentActivity() {
             offline = kept
             clearPrompt()
         }
+    }
+
+    /**
+     * The one-time address the join screen fetched for this entry, taken once: it was handed over inside the process
+     * only, never in the intent, which Android keeps in the list of recent tasks; "Try again" and a new start of the
+     * screen ask the server for a new one.
+     */
+    private fun handedAddress(): String? {
+        val key = intent.getStringExtra(EXTRA_HANDED) ?: return null
+        intent.removeExtra(EXTRA_HANDED)
+        return handed.remove(key)
     }
 
     /** "Try again" on the error screen: the page that did not load, or a new address (audit A7, A8). */
@@ -599,6 +610,9 @@ class EntryActivity : ComponentActivity() {
             w.removeJavascriptInterface(BRIDGE)
             w.loadUrl("about:blank")
             (w.parent as? ViewGroup)?.removeView(w)
+            // the entry ends: what the WebView cached goes now, while there is a WebView to ask (forgetWebState in
+            // onDestroy comes after this and finds none)
+            if (isFinishing && current?.get() === this) w.clearCache(true)
             w.destroy()
         }
     }
@@ -705,10 +719,13 @@ class EntryActivity : ComponentActivity() {
         lifecycleScope.launch {
             try {
                 val kept = withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
-                    // a study deleted or removed meanwhile takes no answer: it would stay in the queue for good
-                    val stored = StudyStore(this@EntryActivity).get(code)?.takeIf { it.status != "left" } ?: return@withContext false
-                    AnswerQueue(this@EntryActivity).add(code, module, due, notified, offlineStarted, completed, page.version, form, offlineAnswerId, moduleName = stored.modules.firstOrNull { it.key == module }?.name.orEmpty())
-                    true
+                    // a study deleted or removed meanwhile takes no answer: it would stay in the queue for good. The check
+                    // and the queue hold one lock, which removing the study takes as well (Sync.forgetLocked)
+                    synchronized(de.askurious.app.data.SealedText.LOCK) {
+                        val stored = StudyStore(this@EntryActivity).get(code)?.takeIf { it.status != "left" } ?: return@synchronized false
+                        AnswerQueue(this@EntryActivity).add(code, module, due, notified, offlineStarted, completed, page.version, form, offlineAnswerId, moduleName = stored.modules.firstOrNull { it.key == module }?.name.orEmpty())
+                        true
+                    }
                 }
                 if (!kept) {
                     forgetDraft()
@@ -1023,8 +1040,9 @@ class EntryActivity : ComponentActivity() {
                 override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean = renderGone()
 
                 override fun onPageFinished(view: WebView, url: String?) {
-                    // the first page of the entry is there: now its notification may go (audit A8)
-                    if (!failed) { clearPrompt(); attachDraft(view) }
+                    // the first page of the entry is there: now its notification may go (audit A8); the draft goes
+                    // only into a page of the study's own server
+                    if (!failed && url != null && trusted(url)) { clearPrompt(); attachDraft(view) }
                 }
             }
 
@@ -1278,7 +1296,10 @@ class EntryActivity : ComponentActivity() {
         /** The WebViews with a message listener, to remove it before they are destroyed. */
         private val listening = java.util.Collections.newSetFromMap(java.util.WeakHashMap<WebView, Boolean>())
 
-        private const val EXTRA_ADDRESS = "address"
+        private const val EXTRA_HANDED = "handed"
+
+        /** One-time addresses on their way to the entry screen, in this process only ([handedAddress]). */
+        private val handed = java.util.concurrent.ConcurrentHashMap<String, String>()
         private const val EXTRA_STUDY = "study"
         private const val EXTRA_MODULE = "module"
         private const val EXTRA_DUE = "due"
@@ -1340,7 +1361,13 @@ class EntryActivity : ComponentActivity() {
             context: Context, study: String, module: String, due: Long? = null, notified: Long? = null, reminded: Boolean = false, address: String? = null,
         ): Intent =
             Intent(context, EntryActivity::class.java)
-                .putExtra(EXTRA_ADDRESS, address)
+                .apply {
+                    if (address != null) {
+                        val key = java.util.UUID.randomUUID().toString()
+                        handed[key] = address
+                        putExtra(EXTRA_HANDED, key)
+                    }
+                }
                 .putExtra(EXTRA_STUDY, study).putExtra(EXTRA_MODULE, module)
                 .putExtra(EXTRA_DUE, due ?: 0L).putExtra(EXTRA_NOTIFIED, notified ?: 0L)
                 .putExtra(EXTRA_REMINDED, reminded)

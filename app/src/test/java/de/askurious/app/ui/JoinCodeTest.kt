@@ -158,5 +158,13 @@ class JoinCodeTest {
         assertNull(joinTarget("http://other.example/j/k7qm2x", false, default))
         assertNull(joinTarget("https:///j/k7qm2x", false, default))
         assertEquals("http://localhost:5060", joinTarget("http://localhost:5060/j/k7qm2x", true, default))
+        // a user part makes a link read like a server it is not
+        assertNull(joinServer("https://ask.askurious.de@other.example/j/k7qm2x", false))
+    }
+
+    @Test
+    fun aLinkWithoutJNamesNoCode() {
+        // its first part is no code, even if it looks like one
+        assertNull(joinCode("https://ask.askurious.de/k7qm2x"))
     }
 }

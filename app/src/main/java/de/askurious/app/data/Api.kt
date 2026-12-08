@@ -50,9 +50,13 @@ object Api {
     /** Whether [server] is one of [known] (scheme, host and port; the default port counted as given). */
     fun isKnown(server: String, known: List<String> = knownServers): Boolean = origin(server)?.let { it in known } == true
 
-    /** "scheme://host[:port]" of [url] in lower case (the default port left out); null for anything but http(s). */
+    /**
+     * "scheme://host[:port]" of [url] in lower case (the default port left out); null for anything but http(s) and
+     * for an address with a user part ("https://server@elsewhere" reads like the server and is another site).
+     */
     fun origin(url: String): String? {
         val u = runCatching { java.net.URI(url) }.getOrNull() ?: return null
+        if (u.rawUserInfo != null) return null
         val scheme = u.scheme?.lowercase()?.takeIf { it == "https" || it == "http" } ?: return null
         val host = u.host?.lowercase()?.ifBlank { null } ?: return null
         val port = u.port.takeIf { it != -1 && it != (if (scheme == "https") 443 else 80) }
@@ -139,8 +143,10 @@ object Api {
      * without a connection. No secret: these files are the same for everybody. At most [MAX_FILE] bytes.
      */
     suspend fun download(server: String, path: String): Pair<ByteArray, String?> = withContext(Dispatchers.IO) {
-        if (!isKnown(server)) throw ApiError(FOREIGN)
-        val conn = (URL(server + path).openConnection() as HttpURLConnection).apply {
+        // only a file the kept pages may hold, and only from the known server's own origin
+        if (!OfflinePages.servable(path)) throw ApiError("error")
+        val base = knownOrigin(server)
+        val conn = (URL(base + path).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = 30_000
             // a redirect is not followed (it may lead to any site) and counts as an error; nothing from a cache (SEC-05)
@@ -232,12 +238,18 @@ object Api {
 
     private fun lang(): String = Locale.getDefault().language
 
+    /**
+     * The origin of [server] as [origin] makes it, if it is one of Askurious; else [FOREIGN]. Requests are built
+     * from it, never from the stored text, so nothing after the host (a path, a user part) changes where they go.
+     */
+    private fun knownOrigin(server: String): String = origin(server)?.takeIf { it in knownServers } ?: throw ApiError(FOREIGN)
+
     private suspend fun call(server: String, method: String, path: String, body: JSONObject? = null, secret: String? = null): JSONObject =
         withContext(Dispatchers.IO) {
             // every call, not only joining: a stored study whose server is no longer one of Askurious gets neither
             // the secret nor anything else (security audit 2026-11-26, SEC-05)
-            if (!isKnown(server)) throw ApiError(FOREIGN)
-            val conn = (URL(server + path).openConnection() as HttpURLConnection).apply {
+            val base = knownOrigin(server)
+            val conn = (URL(base + path).openConnection() as HttpURLConnection).apply {
                 requestMethod = method
                 // a redirect is not followed: it may lead to a site that is none of Askurious, and the answer of the
                 // API never is one; nothing is taken from a cache

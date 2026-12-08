@@ -61,8 +61,13 @@ class TransmissionLog internal constructor(private val prefs: SharedPreferences,
     private fun load(): JSONObject {
         val opened = text.read()
         val all = opened.text?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
-        val legacy = runCatching { prefs.all.keys.filter { it != ALL && !it.endsWith(SealedText.MIGRATED) } }.getOrDefault(emptyList())
-        if (legacy.isEmpty() || opened.unreadable) return all
+        // the texts of earlier versions are looked for until they were all moved once (LEGACY_MOVED), not at every read
+        if (opened.unreadable || runCatching { prefs.getBoolean(LEGACY_MOVED, false) }.getOrDefault(true)) return all
+        val legacy = runCatching { prefs.all.keys.filter { it != ALL && it != LEGACY_MOVED && !it.endsWith(SealedText.MIGRATED) } }.getOrDefault(emptyList())
+        if (legacy.isEmpty()) {
+            runCatching { prefs.edit().putBoolean(LEGACY_MOVED, true).apply() }
+            return all
+        }
         for (code in legacy) {
             val old = SealedText(prefs, code, sealer, "transmission:$code", legacy = true).read()
             if (old.unreadable) continue // kept as it is: the Keystore may only be busy
@@ -71,16 +76,19 @@ class TransmissionLog internal constructor(private val prefs: SharedPreferences,
         // the old texts go only once the new one is on disk; else they stay for the next try
         if (runCatching { text.write(all.toString(), durable = true) }.isFailure) return all
         val editor = prefs.edit()
+        var left = false
         for (code in legacy) {
-            if (SealedText(prefs, code, sealer, "transmission:$code", legacy = true).read().unreadable) continue
+            if (SealedText(prefs, code, sealer, "transmission:$code", legacy = true).read().unreadable) { left = true; continue }
             editor.remove(code)
         }
+        if (!left) editor.putBoolean(LEGACY_MOVED, true)
         editor.commit()
         return all
     }
 
     companion object {
         const val ALL = "receipts"
+        private const val LEGACY_MOVED = "legacy_moved"
         private const val AAD = "transmission"
     }
 }

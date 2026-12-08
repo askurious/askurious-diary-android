@@ -42,8 +42,11 @@ internal class QueueDatabase(context: Context, private val prefs: SharedPreferen
             if (it.moveToFirst()) it.getString(0) else null
         }
         if (raw != null) {
-            val plain = sealer.open(raw, "queue-index") ?: throw IOException("Queue index cannot be decrypted")
-            indexKey = Base64.getDecoder().decode(plain)
+            // opened once per process: the queue is made anew for every call, and opening asks the Keystore
+            indexKey = opened(raw) ?: run {
+                val plain = sealer.open(raw, "queue-index") ?: throw IOException("Queue index cannot be decrypted")
+                Base64.getDecoder().decode(plain).also { remember(raw, it) }
+            }
         } else {
             val old = SealedText(prefs, "items", sealer, "queue").read()
             if (old.unreadable) throw IOException("Legacy answers cannot be decrypted")
@@ -66,10 +69,21 @@ internal class QueueDatabase(context: Context, private val prefs: SharedPreferen
                 try { db.endTransaction() } catch (e: Exception) { indexKey = null; throw e }
             }
         }
-        // Retry cleanup after a previous process committed migration but could not remove preferences.
-        try {
-            SealedText(prefs, "items", sealer, "queue").remove(durable = true)
-        } catch (e: Exception) { indexKey = null; throw e }
+        // Retry cleanup after a previous process committed migration but could not remove preferences; only while
+        // there is something to remove, so that reading the queue writes nothing
+        if (prefs.contains("items")) {
+            try {
+                SealedText(prefs, "items", sealer, "queue").remove(durable = true)
+            } catch (e: Exception) { indexKey = null; throw e }
+        }
+    }
+
+    /** The index key of the sealed [raw] if this process opened it already with the Keystore. */
+    private fun opened(raw: String): ByteArray? =
+        if (sealer === KeystoreSealer) synchronized(OPENED) { OPENED[raw]?.copyOf() } else null
+
+    private fun remember(raw: String, key: ByteArray) {
+        if (sealer === KeystoreSealer) synchronized(OPENED) { OPENED.clear(); OPENED[raw] = key.copyOf() }
     }
 
     /**
@@ -235,6 +249,9 @@ internal class QueueDatabase(context: Context, private val prefs: SharedPreferen
     companion object {
         /** The longest sealed row written: a cursor reads at most 2 MB of one row (CursorWindow). */
         const val MAX_BODY = 1_800_000
+
+        /** The opened index key per sealed text, in this process only ([opened]). */
+        private val OPENED = HashMap<String, ByteArray>()
 
         private var shared: SQLiteOpenHelper? = null
         private fun helper(context: Context): SQLiteOpenHelper = synchronized(SealedText.LOCK) {

@@ -84,8 +84,12 @@ class StudyStore internal constructor(private val prefs: SharedPreferences, priv
             ?: return Stored(studies, null, false)
         val kept = mutableListOf<JSONObject>()
         var moved = false
+        // once the list was stored sealed, an entry with its secret in plain text is no longer one of the app's own:
+        // only entries whose sealed secret could not be opened then stay under the old key (SEC-08)
+        val plainTaken = !text.sealedOnce()
         for (k in 0 until legacy.length()) {
             val o = legacy.optJSONObject(k) ?: continue
+            if (!o.has(SEALED) && !plainTaken) continue
             when (val plain = opened(o, sealer)) {
                 null -> kept += o
                 else -> runCatching { Study.fromJson(plain, stored = true) }.getOrNull()?.let { s ->
@@ -138,7 +142,8 @@ class StudyStore internal constructor(private val prefs: SharedPreferences, priv
         fresh
     }
 
-    fun remove(code: String): Unit = synchronized(SealedText.LOCK) { save(all().filterNot { it.code == code }) }
+    /** Removes [code], written to disk before it returns: "Delete my answers" must not leave its secret behind a crash. */
+    fun remove(code: String): Unit = synchronized(SealedText.LOCK) { save(all().filterNot { it.code == code }, durable = true) }
 
     private fun save(studies: List<Study>, durable: Boolean = false) {
         val stored = read()
