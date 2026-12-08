@@ -25,7 +25,7 @@ object PickedFiles {
     private fun ownProvider(context: Context, authority: String?): Boolean = runCatching {
         val host = authority?.substringAfterLast('@') ?: return true
         context.packageManager.resolveContentProvider(host, 0)?.packageName == context.packageName
-    }.getOrDefault(false)
+    }.getOrDefault(true)  // a provider that cannot be looked up counts as the app's own: such a file is not sent
 
     /** The picked addresses that pass [allowed] and open for reading; null when none does (as for a cancel). */
     fun checked(context: Context, picked: Array<Uri>?): Array<Uri>? {

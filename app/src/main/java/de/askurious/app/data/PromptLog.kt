@@ -65,10 +65,10 @@ class PromptLog internal constructor(private val prefs: SharedPreferences, seale
 
     /** Forgets everything of [study] (deleted or removed from the list). */
     fun removeStudy(study: String): Unit = synchronized(SealedText.LOCK) {
-        change { all ->
+        change(durable = true) { all ->
             all.keys().asSequence().toList().filter { it.startsWith("$study|") }.forEach { all.remove(it) }
         }
-        exitSet.remove(study)
+        exitSet.remove(study, durable = true)
     }
 
     /** The entry of a prompt; "kept": when it was written (real time), for pruning. */
@@ -79,7 +79,7 @@ class PromptLog internal constructor(private val prefs: SharedPreferences, seale
      * Changes the log. Not while the stored log cannot be opened because the Keystore fails (SEC-08): an empty log
      * written over it lost what was notified and opened in every study. A log damaged for good starts anew.
      */
-    private fun change(block: (JSONObject) -> Unit) {
+    private fun change(durable: Boolean = false, block: (JSONObject) -> Unit) {
         if (text.read().let { it.unreadable && !it.damaged }) return
         val all = load()
         block(all)
@@ -88,7 +88,7 @@ class PromptLog internal constructor(private val prefs: SharedPreferences, seale
         all.keys().asSequence().toList()
             .filter { all.optJSONObject(it)?.let { e -> e.optLong("kept", e.optLong("due", 0L)) < oldest } != false }
             .forEach { all.remove(it) }
-        text.write(all.toString())
+        text.write(all.toString(), durable)
     }
 
     /** A copy of the log (JSONObject is not thread-safe, the text in memory is). */

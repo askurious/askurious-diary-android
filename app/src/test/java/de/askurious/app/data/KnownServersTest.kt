@@ -56,4 +56,18 @@ class KnownServersTest {
         assertNull(Api.origin("askurious://join/abc"))
         assertNull(Api.origin("not a url"))
     }
+
+    @Test
+    fun anAddressWithAUserPartIsNoOrigin() {
+        // "https://ask.askurious.de@elsewhere" reads like the server and is another site
+        assertNull(Api.origin("https://ask.askurious.de@elsewhere.example"))
+        assertNull(Api.origin("https://user:pw@ask.askurious.de"))
+        assertFalse(Api.isKnown("https://x@ask.askurious.de"))
+    }
+
+    @Test
+    fun aDownloadTakesOnlyAFileOfTheKeptPages() {
+        val e = runCatching { runBlocking { Api.download("https://ask.askurious.de", "/api/diary/v1/study") } }.exceptionOrNull()
+        assertEquals("error", (e as ApiError).key)
+    }
 }

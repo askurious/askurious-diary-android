@@ -76,6 +76,9 @@ class SealedText(
         if (!legacy && !isMigrated()) runCatching { prefs.edit().putBoolean(key + MIGRATED, true).apply() }
     }
 
+    /** Whether this text was read or written sealed once: from then on no plain text of an earlier version is taken. */
+    fun sealedOnce(): Boolean = isMigrated()
+
     private fun isMigrated(): Boolean = !legacy && runCatching { prefs.getBoolean(key + MIGRATED, false) }.getOrDefault(false)
 
     /** Whether the Keystore seals and opens a probe now: then a text it does not open is damaged for good. */

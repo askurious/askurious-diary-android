@@ -329,9 +329,14 @@ class MainModel(app: Application) : AndroidViewModel(app) {
                 val study = Study.fromJson(JSONObject(info.toString()).put("status", status).put("summary", info.optString("description")).put("modules", JSONArray()), secret, server)
                 val store = StudyStore(context)
                 val old = withContext(Dispatchers.IO) { store.get(study.code) }
-                if (old != null) Sync.rejoin(context, old, study) else withContext(Dispatchers.IO) { store.put(study) }
-                val fresh = try { Study.fromJson(Api.study(server, secret), secret, server).copy(sound = old?.sound ?: study.sound).also { withContext(Dispatchers.IO) { store.update(it) } } }
-                            catch (_: ApiError) { study }
+                // the notification sound is the phone's: it stays when the study is joined again
+                val kept = study.copy(sound = old?.sound ?: study.sound)
+                if (old != null) Sync.rejoin(context, old, kept) else withContext(Dispatchers.IO) { store.put(kept) }
+                // fetched and stored like every sync, so that the reminders are planned at once (a personal code that
+                // joins an active participation again opens no entry questionnaire); the pages for answering without
+                // a connection follow without holding up the join
+                val fresh = try { Sync.one(context, kept, pages = false) } catch (_: ApiError) { kept }
+                viewModelScope.launch { Sync.refreshPages(context, fresh) }
                 entryAddress = r.optString("url").takeIf { it.isNotBlank() && it != "null" }
                 joinedStudy = fresh
                 reload()

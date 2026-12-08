@@ -71,12 +71,12 @@ object Sync {
      * Fetches one study and stores it (see [oneLocked]). Reads the stored study again under the lock: the one handed
      * in may be out of date (left, or joined again meanwhile). Returns the stored study, or [study] if it is gone.
      */
-    suspend fun one(context: Context, study: Study): Study = withContext(Dispatchers.IO) {
+    suspend fun one(context: Context, study: Study, pages: Boolean = true): Study = withContext(Dispatchers.IO) {
         val fresh = lock.withLock {
             val current = StudyStore(context).get(study.code)
             if (current == null) null else oneLocked(context, current)
         } ?: return@withContext study
-        refreshPages(context, fresh)
+        if (pages) refreshPages(context, fresh)
         fresh
     }
 
@@ -85,7 +85,7 @@ object Sync {
      * may take long on a slow network, and "Delete my answers" or leaving must not wait for it. OfflinePages has a
      * lock of its own, checks that the study is still on the phone, and stops when the study is dropped meanwhile.
      */
-    private suspend fun refreshPages(context: Context, study: Study) {
+    suspend fun refreshPages(context: Context, study: Study) {
         try {
             OfflinePages(context).refresh(study)
         } catch (e: CancellationException) {
@@ -233,22 +233,36 @@ object Sync {
     }
 
     private suspend fun forgetLocked(context: Context, code: String) {
+        // The study goes first, written to disk: an entry of it still open takes no answer from now on (its check and
+        // the queue share one lock, EntryActivity.offlineSubmitted), so none can be queued after the queue was emptied.
+        // Then the open entry closes; what the WebView kept of an entry (cookies, web storage, cache) goes with the
+        // study, unless an entry of another study is open now: that one's session must stay (SEC-06).
+        StudyStore(context).remove(code)
+        de.askurious.app.ui.EntryActivity.closeStudy(context, code)
+        // Each further step on its own: one that fails does not leave the rest (notifications, shortcuts) behind.
         // A queue that cannot be read does not keep the study on the phone: its answers could never be sent, and
         // "Delete my answers" has already deleted them on the server. They go once the queue can be read again or the
         // participant discards it (AnswerQueue.forgetStudy; Abgleich 2026-10-15, T07-N-2).
-        AnswerQueue(context).forgetStudy(code)
-        StudyStore(context).remove(code)
-        OfflinePages(context).dropStudy(code)
-        PromptLog(context).removeStudy(code)
-        TransmissionLog(context).remove(code)
+        step { AnswerQueue(context).forgetStudy(code) }
+        step { OfflinePages(context).dropStudy(code) }
+        step { PromptLog(context).removeStudy(code) }
+        step { TransmissionLog(context).remove(code) }
         // the study's code goes from the list of failed updates too (SEC-04)
-        runCatching { failedCodes(context).let { if (code in it) it.remove(code) } }
-        Alarms.rearm(context)
-        Alarms.cancelStudy(context, code)
-        Shortcuts.update(context)
-        // an entry of this study still open closes, and what the WebView kept of an entry (cookies, web storage,
-        // cache) goes with the study, unless an entry of another study is open now: that one's session must stay (SEC-06)
-        de.askurious.app.ui.EntryActivity.closeStudy(context, code)
+        step { failedCodes(context).let { if (code in it) it.remove(code) } }
+        step { Alarms.rearm(context) }
+        step { Alarms.cancelStudy(context, code) }
+        step { Shortcuts.update(context) }
+    }
+
+    /** One step of [forgetLocked]: a failure is logged and the next step runs; a cancellation still ends it. */
+    private suspend fun step(block: suspend () -> Unit) {
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            android.util.Log.w("Sync", "A step of removing a study failed", e)
+        }
     }
 
     /**

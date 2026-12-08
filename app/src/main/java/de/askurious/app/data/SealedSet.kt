@@ -24,7 +24,10 @@ class SealedSet(
     fun get(): Set<String> = synchronized(SealedText.LOCK) {
         val sealed = text.read().text?.let { runCatching { JSONArray(it) }.getOrNull() }
             ?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
-        val plain = runCatching { prefs.getStringSet(legacy, null)?.toSet() }.getOrNull().orEmpty()
+        // the plain set of an earlier version counts until the set was stored sealed once; after that only a set kept
+        // plain because the Keystore failed ([fallbackPlain]) is the app's own (SEC-08)
+        val plain = if (!fallbackPlain && text.sealedOnce()) emptySet()
+                    else runCatching { prefs.getStringSet(legacy, null)?.toSet() }.getOrNull().orEmpty()
         sealed.toSet() + plain
     }
 
@@ -57,5 +60,5 @@ class SealedSet(
 
     fun add(value: String, durable: Boolean = false) = set(get() + value, durable)
 
-    fun remove(value: String) = set(get() - value)
+    fun remove(value: String, durable: Boolean = false) = set(get() - value, durable)
 }

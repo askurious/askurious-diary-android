@@ -24,7 +24,7 @@ fun joinCode(text: String): String? {
         // the code of a link must be one (letters, digits, one hyphen): "https://askurious.de/j/.." named another
         // address of the server, and any text of any length was looked up at once (security audit 2026-11-26, SEC-09)
         scheme == "http" || scheme == "https" ->
-            clean(segments(uri).let { s -> s.getOrNull(s.indexOf("j") + 1) })?.takeIf { Api.validCode(it) }
+            clean(segments(uri).let { s -> s.indexOf("j").takeIf { it >= 0 }?.let { s.getOrNull(it + 1) } })?.takeIf { Api.validCode(it) }
         // any other address (the app's former askurious://join/<code> too) holds no join code
         else -> null
     }
@@ -54,6 +54,8 @@ fun joinServer(text: String, allowHttp: Boolean): String? {
     }
     val scheme = uri.scheme?.lowercase() ?: return null
     if (scheme != "https" && !(allowHttp && scheme == "http")) return null
+    // "https://server@elsewhere/j/..." reads like the server and is another site
+    if (uri.rawUserInfo != null) return null
     val host = uri.host?.lowercase()?.ifBlank { null } ?: return null
     val s = segments(uri)
     val at = s.indexOf("j")

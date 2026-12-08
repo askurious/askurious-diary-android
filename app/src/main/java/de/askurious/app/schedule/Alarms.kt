@@ -145,7 +145,7 @@ object Alarms {
             for (p in prompts) {
                 val module = study.modules.firstOrNull { it.key == p.module } ?: continue
                 if (!pending(study, module, p, now, log, queue) || log.notifiedAt(study.code, module.key, p.due) != null) continue
-                post(context, study, module, p, notified = now, reminder = false)
+                if (!post(context, study, module, p, notified = now, reminder = false)) continue
                 log.notified(study.code, module.key, p.due, now)
                 // posted after its reminder's moment already: that one would only repeat it
                 if (p.remindRing?.let { it <= real } == true) log.reminded(study.code, module.key, p.due)
@@ -155,7 +155,7 @@ object Alarms {
                 // only for a prompt still open that the participant has not opened, nor answered without a connection
                 if (!pending(study, module, p, now, log, queue) || log.isReminded(study.code, module.key, p.due)) continue
                 // the entry keeps the time of the first notification; without one (not posted) the reminder's own
-                post(context, study, module, p, notified = log.notifiedAt(study.code, module.key, p.due) ?: now, reminder = true)
+                if (!post(context, study, module, p, notified = log.notifiedAt(study.code, module.key, p.due) ?: now, reminder = true)) continue
                 log.reminded(study.code, module.key, p.due)
             }
         }
@@ -215,7 +215,7 @@ object Alarms {
             } ?: context.getString(R.string.notif_exit, name)
             val n = builder(context, channelOf(study), study.title, text, context.getString(R.string.notif_default)).setContentIntent(tap).build()
             try {
-                NotificationManagerCompat.from(context).notify(tagOf(study.code), id, n)
+                NotificationManagerCompat.from(context).notify(tagOf(context, study.code), id, n)
                 log.exitNotified(study.code)
             } catch (e: SecurityException) {
                 // the permission was taken away after mayPost() checked it: nothing to post
@@ -251,7 +251,8 @@ object Alarms {
      * One notification, under the id of the prompt: a reminder replaces the first notification instead of adding a
      * second one. Tapping opens the entry; [reminder] goes with it to the server ("reminded").
      */
-    private fun post(context: Context, study: Study, module: Module, p: Prompt, notified: Long, reminder: Boolean) {
+    /** Posts the notification of [p]; false when it was not posted (expired, or the permission was taken away). */
+    private fun post(context: Context, study: Study, module: Module, p: Prompt, notified: Long, reminder: Boolean): Boolean {
         val tap = PendingIntent.getActivity(
             context, p.id,
             EntryActivity.intent(context, study.code, module.key, p.due, notified, reminded = reminder),
@@ -263,15 +264,17 @@ object Alarms {
         // the notification goes when the prompt expires: at the real moment of its (study's time) expiry; one that has
         // expired already is not posted (a timeout of 0 or less would keep it for good)
         val left = if (module.expires > 0) study.realAt(p.due + module.expires * 60_000L) - System.currentTimeMillis() else null
-        if (left != null && left <= 0) return
+        if (left != null && left <= 0) return true  // nothing left to post: counts as done
         val n = builder(context, channelOf(study), study.title, text, neutral)
             .setContentIntent(tap)
             .apply { if (left != null) setTimeoutAfter(left) }
             .build()
         try {
-            NotificationManagerCompat.from(context).notify(tagOf(study.code), p.id, n)
+            NotificationManagerCompat.from(context).notify(tagOf(context, study.code), p.id, n)
+            return true
         } catch (e: SecurityException) {
-            // the permission was taken away after notify() checked it: nothing to post
+            // the permission was taken away after notify() checked it: nothing posted, and not noted as posted
+            return false
         }
     }
 
@@ -285,21 +288,48 @@ object Alarms {
         else -> notify
     }
 
-    fun cancel(context: Context, code: String, id: Int) = NotificationManagerCompat.from(context).cancel(tagOf(code), id)
+    fun cancel(context: Context, code: String, id: Int) {
+        val manager = NotificationManagerCompat.from(context)
+        manager.cancel(tagOf(context, code), id)
+        manager.cancel(tagOf(code), id)  // posted by an earlier version
+    }
 
     /**
      * Every notification of the study [code] goes from the status bar (left, deleted, removed): its title and the
      * researchers' text stay seen nowhere (AND-7). The tag is a digest of the code, never the code itself.
      */
     fun cancelStudy(context: Context, code: String) {
-        val tag = tagOf(code)
+        val tags = setOf(tagOf(context, code), tagOf(code))  // and the tag of an earlier version
         runCatching {
             val manager = context.getSystemService(NotificationManager::class.java)
-            manager.activeNotifications.filter { it.tag == tag }.forEach { manager.cancel(it.tag, it.id) }
+            manager.activeNotifications.filter { it.tag in tags }.forEach { manager.cancel(it.tag, it.id) }
         }
     }
 
-    /** The tag of a study's notifications. Plain Kotlin for the tests. */
+    /**
+     * The tag of a study's notifications: a keyed hash of the code with a random key of this phone, so that an app
+     * that reads notifications (or `dumpsys notification`) cannot tell the study from it, even for a short code.
+     */
+    fun tagOf(context: Context, code: String): String = tagOf(code, tagKey(context))
+
+    /** The tag with [key] (HMAC-SHA256); plain Kotlin for the tests. */
+    fun tagOf(code: String, key: ByteArray): String {
+        val mac = javax.crypto.Mac.getInstance("HmacSHA256")
+        mac.init(javax.crypto.spec.SecretKeySpec(key, "HmacSHA256"))
+        return "n" + mac.doFinal(code.toByteArray()).take(8).joinToString("") { "%02x".format(it) }
+    }
+
+    /** The key of the tags: 32 random bytes in the app's private preferences, made once. */
+    private fun tagKey(context: Context): ByteArray = synchronized(this) {
+        val prefs = context.applicationContext.getSharedPreferences("notifications", Context.MODE_PRIVATE)
+        prefs.getString("tag_key", null)?.let { runCatching { java.util.Base64.getDecoder().decode(it) }.getOrNull() }?.takeIf { it.size == 32 }
+            ?: ByteArray(32).also {
+                java.security.SecureRandom().nextBytes(it)
+                prefs.edit().putString("tag_key", java.util.Base64.getEncoder().encodeToString(it)).commit()
+            }
+    }
+
+    /** The tag an earlier version gave a study's notifications (plain SHA-256), to take those away too. */
     fun tagOf(code: String): String {
         val digest = java.security.MessageDigest.getInstance("SHA-256").digest(("notif:" + code).toByteArray())
         return "s" + digest.take(8).joinToString("") { "%02x".format(it) }

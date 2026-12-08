@@ -99,9 +99,11 @@ class OfflinePages(context: Context, private val sealer: Sealer = KeystoreSealer
     private fun sealFile(name: String, bytes: ByteArray): ByteArray? {
         val key = fileKey() ?: return null
         val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, javax.crypto.spec.SecretKeySpec(key, "AES"))
+        // a fresh random IV of 12 bytes for every file, made here rather than left to the provider
+        val iv = ByteArray(IV_BYTES).also { java.security.SecureRandom().nextBytes(it) }
+        cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, javax.crypto.spec.SecretKeySpec(key, "AES"), javax.crypto.spec.GCMParameterSpec(128, iv))
         cipher.updateAAD(("offline-file:$name").toByteArray())
-        return MAGIC + cipher.iv + cipher.doFinal(bytes)
+        return MAGIC + iv + cipher.doFinal(bytes)
     }
 
     /**
@@ -131,12 +133,41 @@ class OfflinePages(context: Context, private val sealer: Sealer = KeystoreSealer
     fun file(server: String, path: String): Pair<ByteArray, String>? = file(server + path)
 
     private fun file(address: String): Pair<ByteArray, String>? {
-        val f = File(files, hash(address))
-        if (!f.exists()) return null
-        val bytes = openFile(f) ?: return null
+        val n = fileName(address)
+        if (n != null && File(files, n).exists()) {
+            val bytes = openFile(File(files, n)) ?: return null
+            val type = File(files, "$n.type").takeIf { it.exists() }?.let { openFile(it) }?.toString(Charsets.UTF_8)?.ifBlank { null }
+                ?: guessType(address)
+            return bytes to type
+        }
+        // kept by an earlier version under the plain hash, until the next refresh moves it ([moveLegacyFile])
+        val old = File(files, hash(address))
+        if (!old.exists()) return null
+        val bytes = openFile(old) ?: return null
         val type = File(files, hash(address) + ".type").takeIf { it.exists() }?.readText()?.ifBlank { null } ?: guessType(address)
         return bytes to type
     }
+
+    /** A file kept by an earlier version under the plain hash of [address] goes under its keyed name ([fileName]). */
+    private fun moveLegacyFile(address: String) {
+        val n = fileName(address) ?: return
+        val old = File(files, hash(address))
+        if (!old.exists() || File(files, n).exists()) return
+        runCatching {
+            val (bytes, type) = file(address) ?: return
+            keepFile(address, bytes, type)
+            old.delete()
+            File(files, hash(address) + ".type").delete()
+        }
+    }
+
+    /**
+     * The name of the kept file of [address]: a keyed hash (HMAC-SHA256 with the key of the page names), so that
+     * nobody who knows the public address of a study's picture can tell from the names that it is kept here (the plain
+     * SHA-256 of earlier versions could; such files are no longer found and go at the next [prune]). Null while the
+     * key cannot be read.
+     */
+    private fun fileName(address: String): String? = name("f:$address")
 
     /** All files of [page] are kept, under their full addresses. */
     private fun complete(page: Page) = page.files.all { it.contains("://") && has(it) }
@@ -168,7 +199,7 @@ class OfflinePages(context: Context, private val sealer: Sealer = KeystoreSealer
 
     /** The file of [path] is kept; one in plain text counts only until [sealOld] has run. */
     private fun has(path: String): Boolean {
-        val f = File(files, hash(path))
+        val f = File(files, fileName(path) ?: return false).takeIf { it.exists() } ?: File(files, hash(path))
         if (!f.exists()) return false
         if (!sealedOnly()) return true
         return runCatching { f.inputStream().use { input -> ByteArray(MAGIC.size).let { input.read(it) == it.size && it.contentEquals(MAGIC) } } }
@@ -232,9 +263,12 @@ class OfflinePages(context: Context, private val sealer: Sealer = KeystoreSealer
 
     internal fun keepFile(path: String, bytes: ByteArray, type: String?) {
         files.mkdirs()
-        // without the key nothing is kept (never in plain text): the page stays incomplete and is fetched again later
-        write(File(files, hash(path)), sealFile(hash(path), bytes) ?: throw java.io.IOException("The key of the kept files cannot be read"))
-        write(File(files, hash(path) + ".type"), (type ?: guessType(path)).toByteArray())
+        // without the key nothing is kept (never in plain text): the page stays incomplete and is fetched again later;
+        // its content type is sealed as well
+        val n = fileName(path) ?: throw java.io.IOException("The key of the kept files cannot be read")
+        write(File(files, n), sealFile(n, bytes) ?: throw java.io.IOException("The key of the kept files cannot be read"))
+        write(File(files, "$n.type"), sealFile("$n.type", (type ?: guessType(path)).toByteArray())
+            ?: throw java.io.IOException("The key of the kept files cannot be read"))
     }
 
     /** Written beside and renamed, so a page or file is never read half written. */
@@ -252,7 +286,9 @@ class OfflinePages(context: Context, private val sealer: Sealer = KeystoreSealer
         val needed = pages.listFiles()?.filter { it.name.endsWith(".json") }?.flatMap { f ->
             val o = opened(f) ?: return
             val list = o.optJSONArray("files") ?: JSONArray()
-            runCatching { (0 until list.length()).map { hash(list.getString(it)) } }.getOrDefault(emptyList())
+            // without the key of the names nothing is deleted: every kept file would look unneeded
+            runCatching { (0 until list.length()).flatMap { listOf(fileName(list.getString(it)) ?: return, hash(list.getString(it))) } }
+                .getOrDefault(emptyList())
         }?.toSet() ?: emptySet()
         files.listFiles()?.forEach { f ->
             if (f.name.substringBefore('.') !in needed) f.delete()
@@ -312,12 +348,13 @@ class OfflinePages(context: Context, private val sealer: Sealer = KeystoreSealer
         var total = 0L
         // all files of one page together at most MAX_PAGE: the phone keeps no page that would fill it
         fun count(address: String) {
-            total += File(files, hash(address)).length()
+            total += fileName(address)?.let { File(files, it).length() } ?: 0L
             if (total > MAX_PAGE) throw ApiError("error", 413)
         }
         for (path in resourcePaths(html)) {
             val address = server + path
             needed += address
+            moveLegacyFile(address)
             if (!has(address)) {
                 if (study.code in dropping) throw Dropped()
                 val (bytes, type) = Api.download(server, path)
@@ -331,6 +368,7 @@ class OfflinePages(context: Context, private val sealer: Sealer = KeystoreSealer
                     val innerAddress = server + inner
                     val seen = innerAddress in needed
                     needed += innerAddress
+                    moveLegacyFile(innerAddress)
                     if (!has(innerAddress)) {
                         if (study.code in dropping) throw Dropped()
                         val (bytes, type) = Api.download(server, inner)
