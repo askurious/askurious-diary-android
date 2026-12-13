@@ -63,12 +63,23 @@ class AnswerQueue internal constructor(private val prefs: SharedPreferences, sea
             .put("due", due ?: JSONObject.NULL).put("notified", notified ?: JSONObject.NULL)
             .put("started", started).put("completed", completed).put("version", version).put("form", JSONObject(form))
 
+        /**
+         * Whether the server may still take it: never refused, refused for now ([Fate.WAIT]) or held back by a wrong
+         * clock. One refused for good (changed questionnaire, daily limit, expired, not confirmed) no longer counts as
+         * given: not for today's maximum, not as an opened prompt.
+         */
+        val counts: Boolean
+            get() = refusal == null || refusal == "clock" || (refusedSince != null && refusal !in FINAL)
+
         fun toJson(): JSONObject = body().put("id", id).put("study", study)
             .put("refused_since", refusedSince ?: JSONObject.NULL)
             .put("refusal", refusal ?: JSONObject.NULL)
             .put("attempted", attempted ?: JSONObject.NULL).put("error", error ?: JSONObject.NULL).put("module_name", moduleName)
 
         companion object {
+            /** Refusals that keep their time of the first refusal but do not pass. */
+            val FINAL = setOf("daily_limit", "expired")
+
             fun fromJson(o: JSONObject) = Item(
                 id = o.getString("id"),
                 study = o.getString("study"),
@@ -219,7 +230,7 @@ class AnswerQueue internal constructor(private val prefs: SharedPreferences, sea
 
     /** Whether an answer to the prompt of [module] due at [due] is waiting: it counts as opened for the reminder. */
     fun has(study: String, module: String, due: Long): Boolean = rows?.has(study, module, due)
-        ?: all().any { it.study == study && it.module == module && it.due == due }
+        ?: all().any { it.study == study && it.module == module && it.due == due && it.counts }
 
     /**
      * How many self-started answers to [module] were given today without a connection (max_per_day); answers to its
@@ -230,7 +241,7 @@ class AnswerQueue internal constructor(private val prefs: SharedPreferences, sea
         fun date(ms: Long): LocalDate = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
         val day = date(now)
         return all().count {
-            it.study == study && it.module == module && it.due == null && date(it.completed) == day
+            it.study == study && it.module == module && it.due == null && date(it.completed) == day && it.counts
         }
     }
 
@@ -246,7 +257,9 @@ class AnswerQueue internal constructor(private val prefs: SharedPreferences, sea
         }
         val day = date(now)
         val candidates = rows?.selfStarted(study.code, module, day) ?: of(study.code)
-        return candidates.count { it.study == study.code && it.module == module && it.due == null && date(it.started) == day }
+        return candidates.count {
+            it.study == study.code && it.module == module && it.due == null && date(it.started) == day && it.counts
+        }
     }
 
     private fun save(items: List<Item>) {

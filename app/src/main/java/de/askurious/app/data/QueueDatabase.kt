@@ -220,8 +220,9 @@ internal class QueueDatabase(context: Context, private val prefs: SharedPreferen
     }
 
     fun has(study: String, module: String, due: Long): Boolean = access { db ->
-        db.rawQuery("SELECT 1 FROM answers WHERE study=? AND module=? AND prompt=? LIMIT 1",
-            arrayOf(tag("study", study), tag("module", module), tag("prompt", due.toString()))).use { it.moveToFirst() }
+        // only one the server may still take: one refused for good is no opened prompt (AnswerQueue.Item.counts)
+        read(db, "study=? AND module=? AND prompt=?",
+            arrayOf(tag("study", study), tag("module", module), tag("prompt", due.toString()))).any { it.counts }
     }
 
     fun today(study: String, module: String, now: Long, zone: ZoneId): Int = access { db ->
@@ -232,7 +233,7 @@ internal class QueueDatabase(context: Context, private val prefs: SharedPreferen
         while (!utc.isAfter(last)) { days.add(tag("day", utc.toString())); utc = utc.plusDays(1) }
         read(db, "study=? AND module=? AND prompt=? AND day IN (${days.joinToString(",") { "?" }})",
             (listOf(tag("study", study), tag("module", module), tag("prompt", "self")) + days).toTypedArray())
-            .count { Instant.ofEpochMilli(it.completed).atZone(zone).toLocalDate() == date }
+            .count { Instant.ofEpochMilli(it.completed).atZone(zone).toLocalDate() == date && it.counts }
     }
 
     /**

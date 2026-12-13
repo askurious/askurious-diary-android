@@ -304,6 +304,18 @@ object Sync {
     }
 
     /**
+     * A personal code connected this phone to [old]'s own participation again (the server answered "rejoined"): the
+     * same person, only with a new secret. Its waiting answers, drafts and notes stay on the phone and go with the new
+     * secret; nothing is closed on the server and nothing is forgotten here (security check 2026-12-13).
+     */
+    suspend fun reconnect(context: Context, study: Study): Unit = withContext(Dispatchers.IO) {
+        lock.withLock {
+            StudyStore(context).put(study)
+            Alarms.rearm(context)
+        }
+    }
+
+    /**
      * Joins [study] in place of [old], an earlier participation in the same study on this phone, after the participant
      * agreed to it. The earlier participation is closed first, with its own secret: its queued answers are sent (they
      * belong to it, never to the new person), a running one is left, then everything kept for it goes; then the new

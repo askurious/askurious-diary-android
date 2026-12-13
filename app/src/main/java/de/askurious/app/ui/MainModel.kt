@@ -325,13 +325,19 @@ class MainModel(app: Application) : AndroidViewModel(app) {
                 val secret = r.optString("secret").ifBlank { throw ApiError("error") }
                 // a personal code connected this phone to its participation again ("rejoined"): the server's status,
                 // so that a participation past its entry questionnaire does not begin anew
-                val status = if (r.optBoolean("rejoined")) r.optString("status").ifBlank { "pending" } else "pending"
+                val rejoined = r.optBoolean("rejoined")
+                val status = if (rejoined) r.optString("status").ifBlank { "pending" } else "pending"
                 val study = Study.fromJson(JSONObject(info.toString()).put("status", status).put("summary", info.optString("description")).put("modules", JSONArray()), secret, server)
                 val store = StudyStore(context)
                 val old = withContext(Dispatchers.IO) { store.get(study.code) }
                 // the notification sound is the phone's: it stays when the study is joined again
                 val kept = study.copy(sound = old?.sound ?: study.sound)
-                if (old != null) Sync.rejoin(context, old, kept) else withContext(Dispatchers.IO) { store.put(kept) }
+                when {
+                    // the same participation again (personal code): what the phone keeps for it stays
+                    old != null && rejoined -> Sync.reconnect(context, kept)
+                    old != null -> Sync.rejoin(context, old, kept)
+                    else -> withContext(Dispatchers.IO) { store.put(kept) }
+                }
                 // fetched and stored like every sync, so that the reminders are planned at once (a personal code that
                 // joins an active participation again opens no entry questionnaire); the pages for answering without
                 // a connection follow without holding up the join

@@ -95,10 +95,11 @@ class QueueDatabaseTest {
         repeat(500) { q.add("abc", "m1", it.toLong(), null, 1, 2, "v", "{}", "id-$it") }
         val beforeSeals = seals
         val beforeOpens = opens
+        // has opens only the rows of that one prompt (to see whether one was refused for good), never the queue
         assertTrue(q.has("abc", "m1", 499))
         q.remove("id-1")
         assertEquals(beforeSeals, seals)
-        assertEquals(beforeOpens, opens)
+        assertEquals(beforeOpens + 1, opens)
         q.replace(q.get("id-2")!!.copy(refusal = "changed"))
         assertEquals(beforeSeals + 1, seals)
         QueueDatabase.closeForTest()
