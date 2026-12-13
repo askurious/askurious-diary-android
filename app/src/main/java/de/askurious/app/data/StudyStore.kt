@@ -155,7 +155,7 @@ class StudyStore internal constructor(private val prefs: SharedPreferences, priv
                 if (studies.isEmpty()) return
                 throw java.io.IOException("The stored studies cannot be read")
             }
-            if (studies.isEmpty()) pending.remove() else pending.write(JSONArray(studies.map { it.toJson() }).toString(), durable)
+            if (studies.isEmpty()) pending.remove(durable) else pending.write(JSONArray(studies.map { it.toJson() }).toString(), durable)
             return
         }
         text.write(JSONArray(studies.map { it.toJson() }).toString(), durable)

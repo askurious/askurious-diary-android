@@ -134,7 +134,20 @@ object Schedule {
             .mapNotNull { s -> exitAt(s, zone)?.let { s.realAt(it) } }
             .filter { it > now.toEpochMilli() }
             .minOrNull()
-        return listOfNotNull(prompt, reminder, exit).minOrNull()
+        // a study that goes on past what is looked at here (a gap of more than eight days, a start later than that,
+        // an open end) wakes the phone within a week to plan again: without a sync or the app opened in between no
+        // alarm was set at all (security check 2026-12-13)
+        val wake = if (studies.any { goesOnBeyond(it, now, zone) }) now.toEpochMilli() + WAKE_S * 1000 else null
+        return listOfNotNull(prompt, reminder, exit, wake).minOrNull()
+    }
+
+    /** Whether [study] still has days after the horizon of [nextMoment] at the real [now]. */
+    private fun goesOnBeyond(study: Study, now: Instant, zone: ZoneId): Boolean {
+        if (study.status != "active" && study.status != "pending" && study.status != "paused") return false
+        if (study.openEnd) return true
+        val last = study.lastDay ?: return false
+        val horizon = study.at(now).plusSeconds(LOOK_AHEAD_S).atZone(zone).toLocalDate()
+        return last.isAfter(horizon)
     }
 
     /**
@@ -161,6 +174,9 @@ object Schedule {
 
     /** How far [next] and [nextMoment] look ahead: eight days of the study's time. */
     private const val LOOK_AHEAD_S = 8L * 24 * 3600
+
+    /** The latest the phone wakes to plan again while a study goes on past [LOOK_AHEAD_S]: within that horizon. */
+    private const val WAKE_S = 7L * 24 * 3600
 
     /** The local time of the exit notification on the day after the last day. */
     val EXIT_TIME: LocalTime = LocalTime.of(10, 0)
