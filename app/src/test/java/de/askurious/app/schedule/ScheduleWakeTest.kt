@@ -34,7 +34,8 @@ class ScheduleWakeTest {
 
     @Test
     fun aPromptWithinTheHorizonComesFirstAndAnEndedStudyWakesNothing() {
-        assertEquals(Instant.parse("2026-10-25T07:00:00Z").toEpochMilli(),
+        // 09:00 in Berlin on 25 October 2026, the first day of winter time
+        assertEquals(Instant.parse("2026-10-25T08:00:00Z").toEpochMilli(),
             Schedule.nextMoment(listOf(study(2, LocalDate.of(2026, 12, 31))), now, berlin))
         assertEquals(null, Schedule.nextMoment(listOf(study(20, LocalDate.of(2026, 10, 26))), now, berlin))
     }
