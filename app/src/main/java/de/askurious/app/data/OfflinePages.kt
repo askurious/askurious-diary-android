@@ -77,7 +77,8 @@ class OfflinePages(context: Context, private val sealer: Sealer = KeystoreSealer
     internal fun sealOld() {
         if (sealedOnly()) return
         var done = true
-        files.listFiles()?.filter { !it.name.contains('.') }?.forEach { f ->
+        // the files and their content types (<name>.type): a type kept in plain text would tell what a file is
+        files.listFiles()?.filter { !it.name.removeSuffix(".type").contains('.') }?.forEach { f ->
             runCatching {
                 val bytes = f.readBytes()
                 if (!isSealedFile(bytes)) write(f, sealFile(f.name, bytes) ?: throw java.io.IOException("no key"))
@@ -144,7 +145,9 @@ class OfflinePages(context: Context, private val sealer: Sealer = KeystoreSealer
         val old = File(files, hash(address))
         if (!old.exists()) return null
         val bytes = openFile(old) ?: return null
-        val type = File(files, hash(address) + ".type").takeIf { it.exists() }?.readText()?.ifBlank { null } ?: guessType(address)
+        // its type in plain text until [sealOld] has encrypted it, then sealed as the file
+        val type = File(files, hash(address) + ".type").takeIf { it.exists() }?.let { openFile(it) }?.toString(Charsets.UTF_8)?.ifBlank { null }
+            ?: guessType(address)
         return bytes to type
     }
 
@@ -179,7 +182,9 @@ class OfflinePages(context: Context, private val sealer: Sealer = KeystoreSealer
 
     /**
      * Deletes all pages of [study] and the files no other page needs. Under the same lock as [refresh] (a fetch running
-     * at the same time must not lose the files it just kept) and off the main thread.
+     * at the same time must not lose the files it just kept) and off the main thread. While the key of the names cannot
+     * be read (a Keystore fault), the pages of the study cannot be named: a mark (naming no study) is kept, and the
+     * next sync deletes the pages of studies no longer on the phone ([dropOrphans]).
      */
     suspend fun dropStudy(study: String) {
         // a refresh of this study that runs now stops after the file it is fetching (audit 2026-10-13, AN-9)
@@ -187,7 +192,9 @@ class OfflinePages(context: Context, private val sealer: Sealer = KeystoreSealer
         try {
             lock.withLock {
                 withContext(Dispatchers.IO) {
-                    val mine = setOfNotNull(name(study)?.let { it + "_" }, hash(study) + "_")
+                    val own = name(study)
+                    if (own == null) runCatching { prefs.edit().putBoolean(ORPHANS, true).commit() }
+                    val mine = setOfNotNull(own?.let { it + "_" }, hash(study) + "_")
                     pages.listFiles()?.filter { f -> mine.any { f.name.startsWith(it) } }?.forEach { it.delete() }
                     prune()
                 }
@@ -196,6 +203,28 @@ class OfflinePages(context: Context, private val sealer: Sealer = KeystoreSealer
             dropping.remove(study)
         }
     }
+
+    /**
+     * After a [dropStudy] that could not name the pages of its study: deletes the pages of every study that is no
+     * longer on the phone, and the files no page needs any more. [known] gives the codes of the studies on the phone,
+     * null while their list cannot be opened; then, and while the key of the names cannot be read, nothing is deleted
+     * and the mark stays for the next sync.
+     */
+    suspend fun dropOrphans(known: () -> List<String>? = ::storedCodes) {
+        if (!runCatching { prefs.getBoolean(ORPHANS, false) }.getOrDefault(false)) return
+        lock.withLock {
+            withContext(Dispatchers.IO) {
+                val codes = known() ?: return@withContext
+                val own = codes.flatMap { listOf(name(it) ?: return@withContext, hash(it)) }.toSet()
+                pages.listFiles()?.filter { it.name.substringBefore('_') !in own }?.forEach { it.delete() }
+                prune()
+                runCatching { prefs.edit().remove(ORPHANS).commit() }
+            }
+        }
+    }
+
+    /** The codes of the studies on the phone; null while the stored list cannot be opened. */
+    private fun storedCodes(): List<String>? = StudyStore(app).let { store -> if (store.unreadable()) null else store.all().map { it.code } }
 
     /** The file of [path] is kept; one in plain text counts only until [sealOld] has run. */
     private fun has(path: String): Boolean {
@@ -419,6 +448,9 @@ class OfflinePages(context: Context, private val sealer: Sealer = KeystoreSealer
 
         /** The marker in the preferences "offline": nothing in plain text is read any more ([sealOld]). */
         private const val SEALED_ONLY = "sealed_only"
+
+        /** The mark in the preferences "offline": pages of a study taken off the phone may be left ([dropOrphans]). */
+        private const val ORPHANS = "orphans"
 
         private val ESCAPED_DOT_OR_SLASH = Regex("%(2e|2f|5c)", RegexOption.IGNORE_CASE)
 

@@ -139,7 +139,7 @@ internal fun MainActivity.HomeScreen(
                 if (studies.any { it.needsUpdate(BuildConfig.VERSION_CODE) }) item(key = "notice-update") {
                     Notice(stringResource(R.string.update_app), Icons.Outlined.Info, stringResource(R.string.update_button), error = false) {
                         // the Play Store opens this link itself; without it the browser shows the page
-                        openOther(Intent(Intent.ACTION_VIEW, "https://play.google.com/store/apps/details?id=$packageName".toUri()))
+                        openOther(Intent(Intent.ACTION_VIEW, "https://play.google.com/store/apps/details?id=$packageName".toUri()).addCategory(Intent.CATEGORY_BROWSABLE))
                     }
                 }
                 if (studies.isEmpty() && model.loaded && !model.studiesUnreadable) item {

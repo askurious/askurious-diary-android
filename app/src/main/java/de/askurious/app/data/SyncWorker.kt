@@ -261,7 +261,8 @@ object Sync {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            android.util.Log.w("Sync", "A step of removing a study failed", e)
+            // only the kind of the failure: its message or stack may name a file or a study (logcat is read by others)
+            android.util.Log.w("Sync", "A step of removing a study failed: ${e.javaClass.simpleName}")
         }
     }
 
@@ -461,6 +462,14 @@ object Sync {
         }
         // the kept pages without the lock: a leave or a deletion meanwhile does not wait for the downloads (AN-9)
         for (s in synced) refreshPages(context, s)
+        // pages of a study removed while the Keystore failed, which could not be named then (OfflinePages.dropStudy)
+        try {
+            OfflinePages(context).dropOrphans()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // the mark stays: the next sync tries again
+        }
         offline
     }
 }

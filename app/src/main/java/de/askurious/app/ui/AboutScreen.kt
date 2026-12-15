@@ -154,8 +154,8 @@ fun SectionTitle(text: String) {
 fun AboutScreen(onBack: () -> Unit, onLicence: () -> Unit) {
     val context = LocalContext.current
     fun open(url: String) {
-        // a phone without a browser: nothing to open
-        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
+        // a phone without a browser: nothing to open; handed over as a browser would (only apps that take web links)
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addCategory(Intent.CATEGORY_BROWSABLE)) }
     }
     BackScaffold(stringResource(R.string.about), onBack) { pad ->
         Column(

@@ -503,9 +503,8 @@ class EntryActivity : ComponentActivity() {
         val w = web
         if (loadFailed && w != null) {
             loadFailed = false
-            // the kept page is no address to load again: its text is put in once more (AND-01)
-            val o = offline
-            if (o != null) w.loadDataWithBaseURL("$server/", o.html, "text/html", "utf-8", "$server/") else w.reload()
+            // the kept page comes again from the phone under the server's address ([offlineClient], AND-01)
+            if (offline != null) w.loadUrl("$server/") else w.reload()
             return
         }
         val study = study ?: return finish()
@@ -690,14 +689,15 @@ class EntryActivity : ComponentActivity() {
     }
 
     /**
-     * Opens a link of the page in another app: only web, mail and phone links, and nothing happens when no app on the
-     * phone takes it (an unknown scheme must not crash the entry).
+     * Opens a link of the page in another app: only https, mail and phone links, and nothing happens when no app on the
+     * phone takes it (an unknown scheme must not crash the entry). A web link goes as a browser would hand it over
+     * (CATEGORY_BROWSABLE): only an app that takes links from a browser gets it.
      */
     private fun openOutside(uri: Uri) {
         val scheme = uri.scheme?.lowercase() ?: return
         if (scheme !in OUTSIDE_SCHEMES) return
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, uri))
+            startActivity(Intent(Intent.ACTION_VIEW, uri).apply { if (scheme == "https") addCategory(Intent.CATEGORY_BROWSABLE) })
         } catch (e: ActivityNotFoundException) {
             // nothing to open it with
         } catch (e: SecurityException) {
@@ -825,7 +825,14 @@ class EntryActivity : ComponentActivity() {
             permissionNotice?.let { notice ->
                 Banner(
                     stringResource(notice), action = stringResource(R.string.open_settings),
-                    onAction = { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri())) },
+                    onAction = {
+                        // a phone without this screen of the settings: nothing to open, never a crash of the entry
+                        try {
+                            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri()))
+                        } catch (e: ActivityNotFoundException) {
+                            // nothing to open it with
+                        }
+                    },
                     onClose = { permissionNotice = null },
                 )
             }
@@ -844,7 +851,7 @@ class EntryActivity : ComponentActivity() {
                     )
                     o != null -> AndroidView(
                         modifier = Modifier.fillMaxSize(),
-                        factory = { ctx -> (web ?: offlineWebView(ctx.applicationContext, o)).apply { (parent as? ViewGroup)?.removeView(this); setBackgroundColor(page) } },
+                        factory = { ctx -> (web ?: offlineWebView(ctx.applicationContext)).apply { (parent as? ViewGroup)?.removeView(this); setBackgroundColor(page) } },
                         onRelease = { release(it) },
                     )
                     else -> {
@@ -1068,34 +1075,42 @@ class EntryActivity : ComponentActivity() {
             }
 
     /**
-     * The kept page under the server's address, so its absolute paths resolve; its /static/ and /media/ files come
-     * from the phone. Every other request fails here: the page must not reach the network, nor half of a page load
-     * from the server if the connection comes back meanwhile.
+     * The kept page under the server's address, so its absolute paths resolve; the page itself and the /static/ and
+     * /media/ files it names come from the phone ([offlineClient]). Every other request fails here: the page must not
+     * reach the network, nor half of a page load from the server if the connection comes back meanwhile.
      */
-    private fun offlineWebView(ctx: Context, page: OfflinePages.Page): WebView {
+    private fun offlineWebView(ctx: Context): WebView {
         return baseWebView(ctx, online = false).apply {
             webViewClient = offlineClient(ctx)
-            // the history URL is the server's too, so that url (fromOwnPage) names it
-            loadDataWithBaseURL("$server/", page.html, "text/html", "utf-8", "$server/")
+            // loaded under the server's address and answered by the app with its policy (KEPT_PAGE_POLICY); the URL
+            // is the server's, so that url (fromOwnPage) names it
+            loadUrl("$server/")
         }
     }
 
     private fun offlineClient(ctx: Context): WebViewClient {
         val base = server.toUri()
         val pages = OfflinePages(ctx)
+        // the files the opened page names (full addresses), as a set: made once per page, not at every request
+        var named: Pair<OfflinePages.Page, Set<String>>? = null
+        fun namedBy(page: OfflinePages.Page): Set<String> =
+            named?.takeIf { it.first === page }?.second ?: page.files.toSet().also { named = page to it }
         return object : WebViewClient() {
                 override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                     val u = request.url
-                    // the kept page itself: the document loadDataWithBaseURL puts in (a data: address, which reaches
-                    // no network) loads as it is. Answered with 404, as before, the WebView showed its own error page
-                    // instead of the questionnaire (audit 2026-10-18, AND-01)
-                    if (offlinePassThrough(u.scheme)) return null
-                    // a WebView that asks for the page under its base address instead gets the kept page from here
-                    if (request.isForMainFrame && request.method.equals("GET", ignoreCase = true) && u.toString() == "$server/") {
-                        offline?.let { return WebResourceResponse("text/html", "utf-8", ByteArrayInputStream(it.html.toByteArray())) }
+                    // the blank page when the WebView goes (about:), or a document of the main frame that reaches no
+                    // network (data:), loads as it is; in a frame of the page neither (AND-01)
+                    if (request.isForMainFrame && offlinePassThrough(u.scheme)) return null
+                    val page = offline
+                    // the kept page itself, under the server's address, with its policy: nothing it runs may send or
+                    // load anything elsewhere (KEPT_PAGE_POLICY)
+                    if (request.isForMainFrame && request.method.equals("GET", ignoreCase = true) && u.toString() == "$server/" && page != null) {
+                        return WebResourceResponse("text/html", "utf-8", 200, "OK", keptPageHeaders(), ByteArrayInputStream(page.html.toByteArray()))
                     }
                     val path = (u.encodedPath ?: "") + (u.encodedQuery?.let { "?$it" } ?: "")
-                    val kept = if (u.scheme == base.scheme && u.host == base.host && u.port == base.port && OfflinePages.servable(path)) {
+                    // only the files the opened page names: not those kept for another page or study of this server
+                    val listed = page != null && "$server$path" in namedBy(page)
+                    val kept = if (listed && u.scheme == base.scheme && u.host == base.host && u.port == base.port && OfflinePages.servable(path)) {
                         // a kept file that cannot be read or opened is a missing one, never a crash of the page
                         runCatching { pages.file(server, path) }.getOrNull()
                     } else {
@@ -1253,14 +1268,16 @@ class EntryActivity : ComponentActivity() {
          * cookie on the phone, since its screen never closed; and a study taken off the phone left what its last entry
          * had kept. An entry that still has its screen or its task keeps its session: it opens again where it was.
          * From any thread; nothing happens (and no WebView is loaded) while the mark of [webUsed] is not set.
+         * [closed]: a study whose entries were just closed ([closeStudy]); their tasks may still be listed for a moment
+         * and do not count as open.
          */
-        fun clearWebData(context: Context) {
+        fun clearWebData(context: Context, closed: String? = null) {
             val app = context.applicationContext
             background.execute {
                 val used = runCatching { app.getSharedPreferences(WEB_PREFS, Context.MODE_PRIVATE).getBoolean(WEB_USED, false) }.getOrDefault(false)
                 if (!used) return@execute
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    if (current?.get() != null || entryTaskOpen(app)) return@post
+                    if (current?.get() != null || entryTaskOpen(app, except = closed)) return@post
                     runCatching {
                         CookieManager.getInstance().apply { removeAllCookies { flush() } }
                         WebStorage.getInstance().deleteAllData()
@@ -1291,15 +1308,25 @@ class EntryActivity : ComponentActivity() {
                         base.component?.className == EntryActivity::class.java.name && base.getStringExtra(EXTRA_STUDY) == code
                     }.forEach { it.finishAndRemoveTask() }
                 }
-                clearWebData(app)
+                // the tasks of this study were just asked to go: they may still be listed, and must not keep its data
+                clearWebData(app, closed = code)
             }
         }
 
-        /** Whether a task of an entry exists (shown, in the background, or only listed in "Recents" after the process ended). */
-        private fun entryTaskOpen(context: Context): Boolean = runCatching {
+        /**
+         * Whether a task of an entry exists (shown, in the background, or only listed in "Recents" after the process
+         * ended); those of the study [except] do not count ([closeStudy] has just removed them).
+         */
+        private fun entryTaskOpen(context: Context, except: String? = null): Boolean = runCatching {
             val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
-            manager.appTasks.any { it.taskInfo.baseIntent.component?.className == EntryActivity::class.java.name }
+            manager.appTasks.any {
+                val base = it.taskInfo.baseIntent
+                base.component?.className == EntryActivity::class.java.name && !countsAsClosed(base.getStringExtra(EXTRA_STUDY), except)
+            }
         }.getOrDefault(true)
+
+        /** Whether the task of an entry of [study] belongs to the study [closed] that was just closed. */
+        internal fun countsAsClosed(study: String?, closed: String?): Boolean = closed != null && study == closed
 
         /**
          * The headers of a kept file handed to the kept page (SEC-07, SEC-10): its type is taken as said, never
@@ -1367,13 +1394,29 @@ class EntryActivity : ComponentActivity() {
         }
 
         /**
-         * Requests of the kept page's WebView that load as they are: the document loadDataWithBaseURL puts in (data:)
-         * and the blank page when the WebView goes (about:). They reach no network (AND-01).
+         * Requests of the main frame of the kept page's WebView that load as they are: the blank page when the WebView
+         * goes (about:) and a data: document. They reach no network (AND-01); in a frame they fail.
          */
         fun offlinePassThrough(scheme: String?): Boolean = scheme?.lowercase() in setOf("data", "about")
 
-        /** The links of a page that may open in another app. */
-        private val OUTSIDE_SCHEMES = setOf("http", "https", "mailto", "tel")
+        /**
+         * The policy of the kept page, as the iOS app gives it (KeptPageHandler.pagePolicy): its own script and style
+         * (inline too, as the server's pages have them), pictures, media and fonts of its own address or inline, and
+         * nothing else: no connection, no frame, no plugin, no form sent anywhere and no other base address. The
+         * answer goes only through the bridge of the app.
+         */
+        const val KEPT_PAGE_POLICY = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; " +
+            "img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'none'; frame-src 'none'; " +
+            "child-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"
+
+        /** The headers of the kept page itself: its policy, its type as said, and nothing told to another site. */
+        fun keptPageHeaders(): Map<String, String> = mapOf(
+            "Content-Security-Policy" to KEPT_PAGE_POLICY, "X-Content-Type-Options" to "nosniff", "Referrer-Policy" to "no-referrer",
+            "Cache-Control" to "no-store",
+        )
+
+        /** The links of a page that may open in another app: https only, never plain http (no site in clear text). */
+        internal val OUTSIDE_SCHEMES = setOf("https", "mailto", "tel")
 
         /** The module key of the exit questionnaire (POST /entry {"module": "exit"}, without due). */
         const val EXIT = "exit"

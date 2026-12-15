@@ -58,4 +58,51 @@ class OfflinePagesSealTest {
         assertTrue(stripped.contains("""<input name="q1">"""))
         assertEquals("<input name='csrf_token' value=\"\">", OfflinePages.withoutCsrf("<input name='csrf_token' value='x'>"))
     }
+
+    /** A file and its content type kept in plain text by an earlier version are both encrypted by sealOld. */
+    @Test
+    fun sealOldEncryptsTheContentTypesToo() {
+        val address = "https://example.org/static/x"
+        val legacy = java.security.MessageDigest.getInstance("SHA-256").digest(address.toByteArray())
+            .joinToString("") { "%02x".format(it) }.take(24)
+        val dir = File(context.filesDir, "offline/files").apply { mkdirs() }
+        File(dir, legacy).writeText("body{}")
+        File(dir, "$legacy.type").writeText("text/css")
+        val pages = OfflinePages(context, FakeSealer())
+        pages.sealOld()
+        for (f in listOf(File(dir, legacy), File(dir, "$legacy.type"))) {
+            assertTrue(f.name, f.readBytes().copyOfRange(0, 4).contentEquals("AKF1".toByteArray()))
+        }
+        val (bytes, type) = OfflinePages(context, FakeSealer()).file("https://example.org", "/static/x")!!
+        assertEquals("body{}", bytes.toString(Charsets.UTF_8))
+        assertEquals("text/css", type)
+    }
+
+    /** A study removed while the key of the page names could not be read: its pages go at the next sync. */
+    @Test
+    fun pagesLeftByARemovalDuringAKeystoreFaultGoLater() {
+        OfflinePages(context, FakeSealer()).save("abc", "m1", page)
+        OfflinePages(context, FakeSealer()).save("gone", "m1", page)
+        assertEquals(2, stored().size)
+        // a new process in which the key of the names does not open
+        val cache = SealedText::class.java.getDeclaredField("CACHE").apply { isAccessible = true }
+        (cache.get(null) as MutableMap<*, *>).clear()
+        val faulty = object : Sealer {
+            val inner = FakeSealer()
+            override fun seal(plain: String, aad: String) = inner.seal(plain, aad)
+            override fun open(sealed: String, aad: String) = if (aad == "offline-key") null else inner.open(sealed, aad)
+        }
+        kotlinx.coroutines.runBlocking { OfflinePages(context, faulty).dropStudy("gone") }
+        assertEquals(2, stored().size)
+        // while the list of studies cannot be opened nothing goes
+        kotlinx.coroutines.runBlocking { OfflinePages(context, FakeSealer()).dropOrphans { null } }
+        assertEquals(2, stored().size)
+        kotlinx.coroutines.runBlocking { OfflinePages(context, FakeSealer()).dropOrphans { listOf("abc") } }
+        assertEquals(page, OfflinePages(context, FakeSealer()).page("abc", "m1"))
+        assertNull(OfflinePages(context, FakeSealer()).page("gone", "m1"))
+        assertEquals(1, stored().size)
+        // done: the next sync deletes nothing more
+        kotlinx.coroutines.runBlocking { OfflinePages(context, FakeSealer()).dropOrphans { emptyList() } }
+        assertEquals(1, stored().size)
+    }
 }
