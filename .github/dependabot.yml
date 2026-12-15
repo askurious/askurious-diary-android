@@ -1,0 +1,17 @@
+# Dependabot: wöchentliche Prüfung der Abhängigkeiten (montags 06:00 Berlin),
+# je Ökosystem ein gesammelter PR. Sicherheits-PRs kommen unabhängig davon.
+version: 2
+updates:
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Berlin"
+    open-pull-requests-limit: 5
+    groups:
+      gradle-all:
+        patterns: ["*"]
+    commit-message:
+      prefix: "deps"
