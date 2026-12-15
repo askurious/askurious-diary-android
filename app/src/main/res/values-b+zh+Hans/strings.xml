@@ -236,7 +236,7 @@
     <string name="permission_location">此问题需要位置权限。如已永久拒绝，请在应用设置中允许。如果问题提供替代输入，也可使用。</string>
     <string name="open_settings">打开应用设置</string>
     <string name="restored">请检查恢复的答案。未提交的录音和绘图可能需要重新输入。</string>
-    <string name="media_privacy">仅在研究问题需要时才会请求麦克风或位置权限。研究的知情同意书说明会发送哪些内容。应用还会在此手机上保存传输状态。</string>
+    <string name="media_privacy">仅在研究问题需要时才会请求麦克风、相机或位置权限；照片和文件只会发送给您为其选择的研究。研究的知情同意书说明会发送哪些内容。应用还会在此手机上保存传输状态。</string>
     <string name="draft_privacy">此手机还会保存研究概览、联系方式和临时表单草稿。草稿没有云端备份。</string>
     <string name="try_transfer">传输答案</string>
     <string name="close_entry">关闭本次填写</string>

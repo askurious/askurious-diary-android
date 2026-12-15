@@ -250,7 +250,7 @@
     <string name="permission_location">Esta pregunta necesita acceso a su ubicación. Si lo denegó permanentemente, permítalo en los ajustes de la app. También puede usar la entrada alternativa de la pregunta, si la hay.</string>
     <string name="open_settings">Abrir ajustes de la app</string>
     <string name="restored">Revise las respuestas restauradas. Quizá deba repetir grabaciones y dibujos no enviados.</string>
-    <string name="media_privacy">El acceso al micrófono o a la ubicación solo se solicita cuando una pregunta del estudio lo necesita. El consentimiento del estudio explica qué se envía. La aplicación también guarda el estado de envío en este teléfono.</string>
+    <string name="media_privacy">El acceso al micrófono, a la cámara o a la ubicación solo se solicita cuando una pregunta del estudio lo necesita; las fotos y los archivos solo van al estudio para el que los elige. El consentimiento del estudio explica qué se envía. La aplicación también guarda el estado de envío en este teléfono.</string>
     <string name="draft_privacy">Este teléfono también guarda el resumen y el contacto del estudio y borradores temporales de formularios. Los borradores no tienen copia de seguridad en la nube.</string>
     <string name="try_transfer">Enviar respuestas</string>
     <string name="close_entry">Cerrar la entrada</string>

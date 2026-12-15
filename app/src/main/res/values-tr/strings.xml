@@ -243,7 +243,7 @@
     <string name="permission_location">Bu soru konum erişimi gerektirir. Kalıcı olarak reddettiyseniz uygulama ayarlarından izin verin. Varsa sorunun alternatif girişini de kullanabilirsiniz.</string>
     <string name="open_settings">Uygulama ayarlarını aç</string>
     <string name="restored">Geri yüklenen yanıtları kontrol edin. Gönderilmeyen kayıt ve çizimler tekrar gerekebilir.</string>
-    <string name="media_privacy">Mikrofon veya konum erişimi yalnızca bir çalışma sorusu bunu gerektirdiğinde istenir. Çalışmanın onam metni neyin gönderildiğini açıklar. Uygulama ayrıca aktarım durumunu bu telefonda saklar.</string>
+    <string name="media_privacy">Mikrofon, kamera veya konum erişimi yalnızca bir çalışma sorusu bunu gerektirdiğinde istenir; fotoğraflar ve dosyalar yalnızca onları seçtiğiniz çalışmaya gider. Çalışmanın onam metni neyin gönderildiğini açıklar. Uygulama ayrıca aktarım durumunu bu telefonda saklar.</string>
     <string name="draft_privacy">Bu telefon ayrıca çalışma özetini, iletişim bilgisini ve geçici form taslaklarını saklar. Taslakların bulut yedeği yoktur.</string>
     <string name="try_transfer">Yanıtları aktar</string>
     <string name="close_entry">Girişi kapat</string>

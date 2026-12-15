@@ -243,7 +243,7 @@
     <string name="permission_location">Diese Frage benötigt Zugriff auf Ihren Standort. Haben Sie ihn dauerhaft abgelehnt, erlauben Sie ihn in den App-Einstellungen. Sie können auch die alternative Eingabe der Frage nutzen, falls es eine gibt.</string>
     <string name="open_settings">App-Einstellungen öffnen</string>
     <string name="restored">Bitte prüfen Sie die wiederhergestellten Antworten. Nicht abgeschickte Aufnahmen und Zeichnungen müssen gegebenenfalls erneut eingegeben werden.</string>
-    <string name="media_privacy">Mikrofon- oder Standortzugriff wird nur für eine entsprechende Studienfrage angefragt. Die Einwilligung erklärt, was übertragen wird. Die App speichert außerdem den Übertragungsstatus auf diesem Telefon.</string>
+    <string name="media_privacy">Mikrofon-, Kamera- oder Standortzugriff wird nur für eine entsprechende Studienfrage angefragt; Fotos und Dateien gehen nur an die Studie, für die Sie sie auswählen. Die Einwilligung erklärt, was übertragen wird. Die App speichert außerdem den Übertragungsstatus auf diesem Telefon.</string>
     <string name="draft_privacy">Das Telefon speichert auch Studienübersicht, Kontakt und vorübergehende Formulareingaben. Entwürfe haben kein Cloud-Backup.</string>
     <string name="try_transfer">Antworten übertragen</string>
     <string name="close_entry">Eintrag schließen</string>

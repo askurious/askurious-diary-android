@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- only the photos the camera takes for a question of a study (ui/CameraShot.kt), nothing else of the app -->
+<paths>
+    <cache-path name="shots" path="shots/" />
+</paths>

@@ -28,6 +28,15 @@
              named under "About the app") -->
         <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
 
+        <!-- the photos the camera takes for a question of a study (ui/CameraShot.kt): not exported, a grant per photo -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.shots"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/shots_paths" />
+        </provider>
+
         <!-- taskAffinity="": no other app can slip its own screen into the task of the app (StrandHogg on old,
              unpatched Android versions). enableOnBackInvokedCallback: the back gesture shows the screen below before
              it goes back (predictive back, Android 14 and later; from Android 16 the default anyway) -->

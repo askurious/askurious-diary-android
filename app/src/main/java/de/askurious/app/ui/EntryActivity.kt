@@ -229,13 +229,21 @@ class EntryActivity : ComponentActivity() {
     }
     /**
      * The phone's file picker for an `<input type=file>` of the page (the file alternative of a voice question,
-     * accepting audio files): the chosen file goes to the page, cancelling hands it nothing (null). The WebView reads the
+     * accepting audio files; the element "Datei hochladen" with photos, also from the camera, and PDF files): the
+     * chosen file goes to the page, cancelling hands it nothing (null). The WebView reads the
      * picked content address itself, so the pages still reach no files or content providers (allowFileAccess,
      * allowContentAccess stay off).
      */
     private val fileChooser = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val callback = session.fileCallback ?: return@registerForActivityResult
         session.fileCallback = null
+        // a photo of the camera (CameraShot): this app's own file, it goes to the page without the check for other apps
+        val shot = CameraShot.taken(session.shot.also { session.shot = null })
+        if (result.resultCode == RESULT_OK && shot != null && result.data?.data == null) {
+            callback.onReceiveValue(arrayOf(CameraShot.uri(applicationContext, shot)))
+            return@registerForActivityResult
+        }
+        shot?.delete()
         // another app's answer: checked before the page gets it (PickedFiles); the check opens each file, so off the
         // main thread (SEC-15)
         val picked = WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data)
@@ -249,6 +257,18 @@ class EntryActivity : ComponentActivity() {
                 callback.onReceiveValue(checked)
             }
         }
+    }
+    /**
+     * The phone's picker for an input of the page; for an input that accepts images (element "Datei hochladen") the
+     * camera beside it, and with `capture` the camera alone. The camera writes into a new file of this app's cache.
+     */
+    private fun chooserIntent(params: WebChromeClient.FileChooserParams): Intent {
+        val mode = CameraShot.mode(params.acceptTypes.orEmpty().toList(), params.isCaptureEnabled)
+        if (mode == CameraShot.Mode.PICK) return params.createIntent()
+        val file = CameraShot.newFile(applicationContext).also { session.shot = it }
+        val camera = CameraShot.intent(CameraShot.uri(applicationContext, file))
+        if (mode == CameraShot.Mode.CAMERA) return camera
+        return Intent.createChooser(params.createIntent(), null).putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(camera))
     }
     private fun trusted(address: String): Boolean = runCatching {
         val uri = java.net.URI(address)
@@ -275,11 +295,12 @@ class EntryActivity : ComponentActivity() {
                 session.fileCallback?.onReceiveValue(null)
                 session.fileCallback = callback
                 return try {
-                    fileChooser.launch(params.createIntent())
+                    fileChooser.launch(chooserIntent(params))
                     true
                 } catch (e: ActivityNotFoundException) {
-                    // no app on the phone to pick a file with
+                    // no app on the phone to pick a file with (or no camera app for "only take a photo")
                     session.fileCallback = null
+                    session.shot?.delete(); session.shot = null
                     false
                 }
             }
