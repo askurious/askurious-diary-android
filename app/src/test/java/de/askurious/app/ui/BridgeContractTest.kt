@@ -96,4 +96,34 @@ class BridgeContractTest {
         assertTrue(EntryActivity.keptHeaders("/media/1/logo.svg", "image/svg+xml").getValue("Content-Security-Policy").contains("default-src 'none'"))
         assertNull(EntryActivity.keptHeaders("/media/1/bild.png", "image/png")["Content-Security-Policy"])
     }
+
+    /**
+     * The kept page comes from the app with a policy (as in the iOS app): nothing it runs may connect, frame, send a
+     * form or change its base address; its own scripts, styles, pictures and fonts still load.
+     */
+    @Test
+    fun theKeptPageComesWithAPolicyThatLetsNothingOut() {
+        val policy = EntryActivity.keptPageHeaders().getValue("Content-Security-Policy")
+        assertEquals(EntryActivity.KEPT_PAGE_POLICY, policy)
+        for (d in listOf("default-src 'self'", "script-src 'self' 'unsafe-inline'", "connect-src 'none'", "frame-src 'none'",
+            "child-src 'none'", "object-src 'none'", "form-action 'none'", "base-uri 'none'", "img-src 'self' data: blob:")) {
+            assertTrue(d, policy.split(";").map { it.trim() }.contains(d))
+        }
+        assertEquals("nosniff", EntryActivity.keptPageHeaders()["X-Content-Type-Options"])
+    }
+
+    /** Links of a page open outside only as https, mail or phone links; plain http no more. */
+    @Test
+    fun onlyHttpsMailAndPhoneLinksOpenOutside() {
+        assertEquals(setOf("https", "mailto", "tel"), EntryActivity.OUTSIDE_SCHEMES)
+    }
+
+    /** Closing a study: its own entry tasks, which may still be listed for a moment, do not keep the web data. */
+    @Test
+    fun theTasksOfTheStudyJustClosedDoNotCountAsOpen() {
+        assertTrue(EntryActivity.countsAsClosed("abc", "abc"))
+        assertFalse(EntryActivity.countsAsClosed("other", "abc"))
+        assertFalse(EntryActivity.countsAsClosed("abc", null))
+        assertFalse(EntryActivity.countsAsClosed(null, null))
+    }
 }

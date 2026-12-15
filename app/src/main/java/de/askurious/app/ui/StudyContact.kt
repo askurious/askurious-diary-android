@@ -69,7 +69,9 @@ fun StudyContact(contact: String) {
                     address.startsWith("tel:") -> Intent.ACTION_DIAL
                     else -> Intent.ACTION_VIEW
                 }
-                unavailable = runCatching { context.startActivity(Intent(action, address.toUri())) }.isFailure
+                // a web address goes as a browser would hand it over: only apps that take web links get it
+                val intent = Intent(action, address.toUri()).apply { if (action == Intent.ACTION_VIEW) addCategory(Intent.CATEGORY_BROWSABLE) }
+                unavailable = runCatching { context.startActivity(intent) }.isFailure
             }) { Text(stringResource(R.string.contact_team)) }
         }
         TextButton(onClick = { copied = copySensitive(context, contact) }) { Text(stringResource(R.string.copy_contact)) }
