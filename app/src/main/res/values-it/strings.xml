@@ -250,7 +250,7 @@
     <string name="permission_location">Questa domanda richiede l’accesso alla Sua posizione. Se lo ha negato definitivamente, lo consenta nelle impostazioni dell’app. Può anche usare l’inserimento alternativo della domanda, se presente.</string>
     <string name="open_settings">Apri le impostazioni</string>
     <string name="restored">Controlli le risposte ripristinate. Registrazioni e disegni non inviati potrebbero dover essere ripetuti.</string>
-    <string name="media_privacy">L’accesso al microfono o alla posizione viene richiesto solo quando una domanda dello studio ne ha bisogno. Il consenso dello studio spiega che cosa viene inviato. L’app conserva anche lo stato degli invii su questo telefono.</string>
+    <string name="media_privacy">L’accesso al microfono, alla fotocamera o alla posizione viene richiesto solo quando una domanda dello studio ne ha bisogno; foto e file vanno solo allo studio per cui li scegli. Il consenso dello studio spiega che cosa viene inviato. L’app conserva anche lo stato degli invii su questo telefono.</string>
     <string name="draft_privacy">Questo telefono conserva anche la panoramica e il contatto dello studio e bozze temporanee dei moduli. Le bozze non hanno backup nel cloud.</string>
     <string name="try_transfer">Invia risposte</string>
     <string name="close_entry">Chiudi la voce</string>

@@ -268,8 +268,12 @@ only as a string for `JSON.parse` (`EntryActivity.draftLiteral`), never as code;
 channel the online page's fallback bridge takes no drafts. Microphone/location rights are requested only by questions
 from the configured known server, with no background recording/location permission; the notice after a refusal names the
 permission refused (microphone or location). An `<input type=file>` on a page of the study's server (the file alternative of a
-voice question) opens the phone's file picker (`onShowFileChooser`, not on the kept page); the WebView reads the picked file
-itself, so `allowFileAccess` and `allowContentAccess` stay off. About/privacy texts explain
+voice question, the element "Datei hochladen" with photos and PDF files) opens the phone's file picker
+(`onShowFileChooser`, not on the kept page); for an input that accepts images the camera is offered beside it, and with
+`capture` the camera alone (`ui/CameraShot.kt`). The camera app writes into a new file of the app's cache, shared only
+through the provider `<app id>.shots` (not exported, a grant per photo); only that file goes to the page, everything
+picked from other apps is checked by `PickedFiles`, and shots are removed a day later. The app needs no camera
+permission of its own. The WebView reads the picked file itself, so `allowFileAccess` and `allowContentAccess` stay off. About/privacy texts explain
 local drafts and transfer metadata in all twelve languages.
 
 Debug uses loopback port 5080 because WebView blocks SIP port 5060. Forward `adb reverse tcp:5080 tcp:5060` to

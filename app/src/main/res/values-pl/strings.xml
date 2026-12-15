@@ -257,7 +257,7 @@
     <string name="permission_location">To pytanie wymaga dostępu do lokalizacji. Przy trwałej odmowie prosimy zezwolić na dostęp w ustawieniach aplikacji. Można też użyć alternatywnej odpowiedzi na pytanie, jeśli jest dostępna.</string>
     <string name="open_settings">Otwórz ustawienia aplikacji</string>
     <string name="restored">Prosimy sprawdzić przywrócone odpowiedzi. Niewysłane nagrania i rysunki mogą wymagać ponownego wprowadzenia.</string>
-    <string name="media_privacy">Dostęp do mikrofonu lub lokalizacji jest wymagany tylko wtedy, gdy potrzebuje go pytanie w badaniu. Formularz zgody badania wyjaśnia, co jest przesyłane. Aplikacja przechowuje też na tym telefonie status przesyłania.</string>
+    <string name="media_privacy">Dostęp do mikrofonu, aparatu lub lokalizacji jest wymagany tylko wtedy, gdy potrzebuje go pytanie w badaniu; zdjęcia i pliki trafiają tylko do badania, dla którego je wybierzesz. Formularz zgody badania wyjaśnia, co jest przesyłane. Aplikacja przechowuje też na tym telefonie status przesyłania.</string>
     <string name="draft_privacy">Ten telefon przechowuje też opis badania, kontakt i tymczasowe szkice formularzy. Szkice nie mają kopii zapasowej w chmurze.</string>
     <string name="try_transfer">Prześlij odpowiedzi</string>
     <string name="close_entry">Zamknij wpis</string>

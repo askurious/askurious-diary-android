@@ -250,7 +250,7 @@
     <string name="permission_location">Cette question nécessite l’accès à votre position. En cas de refus permanent, autorisez-le dans les paramètres de l’app. Vous pouvez aussi utiliser la saisie alternative de la question, s’il y en a une.</string>
     <string name="open_settings">Ouvrir les paramètres</string>
     <string name="restored">Vérifiez les réponses restaurées. Les enregistrements et dessins non envoyés peuvent devoir être refaits.</string>
-    <string name="media_privacy">L’accès au micro ou à la localisation n’est demandé que lorsqu’une question de l’étude en a besoin. Le consentement de l’étude explique ce qui est envoyé. L’application conserve aussi l’état des envois sur ce téléphone.</string>
+    <string name="media_privacy">L’accès au micro, à l’appareil photo ou à la localisation n’est demandé que lorsqu’une question de l’étude en a besoin ; les photos et fichiers ne vont qu’à l’étude pour laquelle vous les choisissez. Le consentement de l’étude explique ce qui est envoyé. L’application conserve aussi l’état des envois sur ce téléphone.</string>
     <string name="draft_privacy">Ce téléphone conserve aussi l’aperçu de l’étude, le contact et des saisies de formulaire temporaires. Les brouillons n’ont pas de sauvegarde dans le cloud.</string>
     <string name="try_transfer">Envoyer les réponses</string>
     <string name="close_entry">Fermer la saisie</string>

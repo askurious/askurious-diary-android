@@ -49,10 +49,12 @@ class EntrySession(app: Application, val state: SavedStateHandle) : AndroidViewM
     /** The form of a kept page whose saving failed: the banner's "Save again" sends it once more (UX audit 2026-10-16, B8). */
     var unsaved by mutableStateOf<String?>(null)
     /**
-     * The page waits for the files of an `<input type=file>` (the file alternative of a voice question): kept here, so
+     * The page waits for the files of an `<input type=file>` (the file alternative of a voice question, the element "Datei hochladen"): kept here, so
      * that the result of the phone's file picker reaches it also after the activity was made anew (turning the phone).
      */
     var fileCallback: android.webkit.ValueCallback<Array<android.net.Uri>>? = null
+    /** The file the camera writes into for that input (CameraShot), until the picker answers. */
+    var shot: java.io.File? = null
     @android.annotation.SuppressLint("StaticFieldLeak") // constructed with applicationContext
     var web: WebView? = null
     private val changes = java.util.concurrent.ConcurrentHashMap<String, Int>()
@@ -95,5 +97,5 @@ class EntrySession(app: Application, val state: SavedStateHandle) : AndroidViewM
             .joinToString("") { "%02x".format(it) }
     }
 
-    override fun onCleared() { fileCallback?.onReceiveValue(null); fileCallback = null; web?.apply { (parent as? android.view.ViewGroup)?.removeView(this); stopLoading(); destroy() }; web = null }
+    override fun onCleared() { fileCallback?.onReceiveValue(null); fileCallback = null; shot?.delete(); shot = null; web?.apply { (parent as? android.view.ViewGroup)?.removeView(this); stopLoading(); destroy() }; web = null }
 }

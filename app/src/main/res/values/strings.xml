@@ -243,7 +243,7 @@
     <string name="permission_location">This question needs access to your location. If you declined it permanently, allow it in the app settings. You can also use the question’s alternative input, if it has one.</string>
     <string name="open_settings">Open app settings</string>
     <string name="restored">Please check your restored answers. Unsubmitted recordings and drawings may need to be entered again.</string>
-    <string name="media_privacy">Microphone or location access is requested only when a study question needs it. The study’s consent explains what is sent. The app also keeps transfer status on this phone.</string>
+    <string name="media_privacy">Microphone, camera or location access is requested only when a study question needs it; photos and files go only to the study you choose them for. The study’s consent explains what is sent. The app also keeps transfer status on this phone.</string>
     <string name="draft_privacy">This phone also keeps the study overview and contact and temporary form drafts. Drafts have no cloud backup.</string>
     <string name="try_transfer">Transfer answers</string>
     <string name="close_entry">Close entry</string>

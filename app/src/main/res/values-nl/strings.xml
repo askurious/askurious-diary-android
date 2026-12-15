@@ -243,7 +243,7 @@
     <string name="permission_location">Deze vraag heeft toegang tot uw locatie nodig. Hebt u die definitief geweigerd, sta deze dan toe in de app-instellingen. U kunt ook de alternatieve invoer van de vraag gebruiken, als die er is.</string>
     <string name="open_settings">App-instellingen openen</string>
     <string name="restored">Controleer de herstelde antwoorden. Niet-verzonden opnamen en tekeningen moeten mogelijk opnieuw.</string>
-    <string name="media_privacy">Toegang tot microfoon of locatie wordt alleen gevraagd als een onderzoeksvraag die nodig heeft. De toestemmingsverklaring van het onderzoek legt uit wat wordt verstuurd. De app bewaart ook de verzendstatus op deze telefoon.</string>
+    <string name="media_privacy">Toegang tot microfoon, camera of locatie wordt alleen gevraagd als een onderzoeksvraag die nodig heeft; foto’s en bestanden gaan alleen naar het onderzoek waarvoor u ze kiest. De toestemmingsverklaring van het onderzoek legt uit wat wordt verstuurd. De app bewaart ook de verzendstatus op deze telefoon.</string>
     <string name="draft_privacy">Deze telefoon bewaart ook het onderzoeksoverzicht, de contactgegevens en tijdelijke formulierconcepten. Concepten hebben geen cloudback-up.</string>
     <string name="try_transfer">Antwoorden versturen</string>
     <string name="close_entry">Invulling sluiten</string>

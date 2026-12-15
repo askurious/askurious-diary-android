@@ -250,7 +250,7 @@
     <string name="permission_location">Esta pergunta precisa de acesso à sua localização. Se o recusou permanentemente, permita-o nas definições da aplicação. Também pode usar a entrada alternativa da pergunta, se existir.</string>
     <string name="open_settings">Abrir definições da aplicação</string>
     <string name="restored">Verifique as respostas restauradas. Pode ter de repetir gravações e desenhos não enviados.</string>
-    <string name="media_privacy">O acesso ao microfone ou à localização só é pedido quando uma pergunta do estudo o exige. O consentimento do estudo explica o que é enviado. A aplicação também guarda o estado dos envios neste telemóvel.</string>
+    <string name="media_privacy">O acesso ao microfone, à câmara ou à localização só é pedido quando uma pergunta do estudo o exige; as fotografias e os ficheiros só vão para o estudo para o qual os escolhe. O consentimento do estudo explica o que é enviado. A aplicação também guarda o estado dos envios neste telemóvel.</string>
     <string name="draft_privacy">Este telemóvel também guarda o resumo e o contacto do estudo e rascunhos temporários de formulários. Os rascunhos não têm cópia de segurança na nuvem.</string>
     <string name="try_transfer">Enviar respostas</string>
     <string name="close_entry">Fechar a entrada</string>
