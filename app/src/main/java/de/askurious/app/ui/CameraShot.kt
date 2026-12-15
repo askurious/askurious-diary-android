@@ -14,8 +14,10 @@ import java.security.SecureRandom
  * study, accepting images; with `capture` only the camera). The camera app writes into a file of this app's cache
  * (folder shots, provider "<package>.shots", res/xml/shots_paths.xml) and only that file goes to the page, not
  * through [PickedFiles], which refuses this app's own providers for what other apps hand back. The WebView reads it
- * itself; the pages still reach no files (allowFileAccess, allowContentAccess stay off). Shots are kept until the
- * page has sent them and removed a day later or when the app's cache is cleared.
+ * itself; the pages still reach no files (allowFileAccess, allowContentAccess stay off). A shot lies there as the
+ * camera wrote it (not sealed, with the camera's own details), so it stays only as long as the page needs it: all
+ * shots go when the entry ends ([clear] in EntryActivity.onDestroy) and when the app starts (an entry whose process
+ * ended has lost its page and with it the chosen files); [newFile] still removes what is older than a day.
  */
 object CameraShot {
     enum class Mode { PICK, PICK_OR_CAMERA, CAMERA }
@@ -44,6 +46,11 @@ object CameraShot {
         val name = ByteArray(12).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
         return File(dir, "shot-$name.jpg")
     }
+
+    /** Removes every shot in [cacheDir]'s folder; returns how many went. Never throws. */
+    fun clear(cacheDir: File): Int = runCatching {
+        File(cacheDir, FOLDER).listFiles()?.count { it.isFile && it.delete() } ?: 0
+    }.getOrDefault(0)
 
     fun uri(context: Context, file: File): Uri = FileProvider.getUriForFile(context, "${context.packageName}.shots", file)
 

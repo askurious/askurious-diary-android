@@ -673,6 +673,9 @@ class EntryActivity : ComponentActivity() {
         consent?.let { consent = null; runCatching { it.decide(false) } }
         (web?.parent as? ViewGroup)?.removeView(web)
         if (isFinishing) forgetWebState()
+        // the entry ends: the photos the camera took for it are sent or given up, none stays in the cache
+        // (an entry opened meanwhile keeps its own: it clears at its own end)
+        if (isFinishing && current?.get() === this) { session.shot = null; CameraShot.clear(cacheDir) }
         if (session.activity?.get() === this) session.activity = null
         if (current?.get() === this) current = null
         super.onDestroy()
