@@ -47,10 +47,13 @@
     <string name="left">Vous avez quitté cette étude.</string>
     <string name="left_pending">Votre participation est terminée sur cet appareil. Les réponses en attente sont envoyées en premier, puis l’application informe les chercheurs de votre départ. Ce statut reste en attente jusqu’à la confirmation des deux étapes.</string>
     <string name="ended">L’équipe de recherche a mis fin à cette étude.</string>
-    <string name="leave_study">Quitter l’étude</string>
-    <string name="leave_confirm">Quitter cette étude ? Vous ne recevrez plus de questions. Les réponses en attente seront envoyées avant de signaler votre départ. Vos réponses restent auprès des chercheurs, sauf si vous utilisez « Supprimer mes réponses ».</string>
     <string name="remove_from_list">Retirer de la liste</string>
     <string name="erase_answers">Supprimer mes réponses</string>
+    <string name="end_participation">Mettre fin à la participation …</string>
+    <string name="end_title">Mettre fin à votre participation à « %1$s » ?</string>
+    <string name="end_text">Vous ne recevrez plus de questions. Que doit-il advenir de vos réponses ?\n\nConserver : les réponses en attente sont encore envoyées et restent auprès de l’équipe de recherche. Vous pourrez les supprimer plus tard sur cette page.\n\nSupprimer : toutes vos réponses à cette étude sont supprimées, aussi auprès de l’équipe de recherche, et ne pourront pas être restaurées. L’étude disparaît de l’application.</string>
+    <string name="end_keep">Conserver les réponses et terminer</string>
+    <string name="end_erase">Supprimer les réponses et terminer</string>
     <string name="erase_confirm">Supprimer toutes vos réponses à cette étude ? Elles seront aussi supprimées auprès de l’équipe de recherche et ne pourront pas être restaurées. L’étude disparaîtra ensuite de l’application.</string>
     <string name="erase">Supprimer</string>
     <string name="notif_channel">Brefs questionnaires de vos études</string>
@@ -158,8 +161,7 @@
     <string name="exit_open_until">La période de l’étude est terminée. Veuillez encore répondre au questionnaire final (ouvert jusqu’au %1$s).</string>
     <string name="fast_forward_spoken">Accéléré, %1$d fois</string>
     <string name="join_code_hint">Figure sous le code QR de l’étude, p. ex. k7qm2x</string>
-    <string name="leave_title">Quitter « %1$s » ?</string>
-    <string name="left_done">Vous avez quitté « %1$s ».</string>
+    <string name="left_done">Votre participation à « %1$s » est terminée.</string>
     <string name="removed_done">« %1$s » a été retirée de la liste.</string>
     <string name="licence_texts">Textes des licences</string>
     <string name="licence_title_eupl">European Union Public Licence 1.2</string>
@@ -207,9 +209,6 @@
     <string name="shortcut_failed">Votre écran d’accueil n’a pas accepté le raccourci.</string>
     <string name="shortcut_default">Signaler</string>
     <string name="shortcut_disabled">Cette étude est terminée.</string>
-    <string name="after_leave_title">Vos réponses jusqu’ici</string>
-    <string name="after_leave_text">Vous avez quitté l’étude. Vos réponses jusqu’ici restent auprès de l’équipe de recherche si vous ne faites rien d’autre. Vous pouvez les supprimer maintenant, ou plus tard sur cette page avec « Supprimer mes réponses ». La suppression est irréversible.</string>
-    <string name="keep_answers">Conserver mes réponses</string>
     <string name="save_failed">Enregistrement impossible. Votre questionnaire rempli reste ouvert ; rien de ce que vous avez saisi n’est perdu.</string>
     <string name="queue_unreadable">Les réponses enregistrées sont illisibles. Elles n’ont pas été écrasées. Veuillez contacter l’équipe de recherche.</string>
     <string name="studies_unreadable">Vos études sur ce téléphone ne peuvent pas être ouvertes pour le moment. Rien n’a été écrasé. Veuillez réessayer dans un instant ; si cela persiste, redémarrez le téléphone.</string>

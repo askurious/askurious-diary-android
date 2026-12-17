@@ -43,10 +43,13 @@
     <string name="left">You left this study.</string>
     <string name="left_pending">Your participation has ended on this device. Pending answers are sent first; then the app tells the researchers. Until both succeed, this status remains pending.</string>
     <string name="ended">The researchers have ended this study.</string>
-    <string name="leave_study">Leave study</string>
-    <string name="leave_confirm">Leave this study? You will get no more questions. Pending answers will be sent before the researchers are told you left. Your answers stay with the researchers unless you use “Delete my answers”.</string>
     <string name="remove_from_list">Remove from list</string>
     <string name="erase_answers">Delete my answers</string>
+    <string name="end_participation">End participation …</string>
+    <string name="end_title">End your participation in “%1$s”?</string>
+    <string name="end_text">You will get no more questions. What should happen to your answers so far?\n\nKeep: answers still waiting are sent and stay with the researchers. You can delete them later on this page.\n\nDelete: all your answers in this study are deleted, also at the researchers, and cannot be restored. The study disappears from the app.</string>
+    <string name="end_keep">Keep answers and end</string>
+    <string name="end_erase">Delete answers and end</string>
     <string name="erase_confirm">All your answers in this study are deleted, at the researchers too, and cannot be restored. The study is then removed from the app.</string>
     <string name="erase">Delete</string>
     <string name="notif_channel">Short surveys of your studies</string>
@@ -151,8 +154,7 @@
     <string name="exit_open_until">The study period is over. Please still answer the exit survey (open until %1$s).</string>
     <string name="fast_forward_spoken">Fast-forward, %1$d times</string>
     <string name="join_code_hint">Printed under the study’s QR code, e.g. k7qm2x</string>
-    <string name="leave_title">Leave “%1$s”?</string>
-    <string name="left_done">You left “%1$s”.</string>
+    <string name="left_done">Your participation in “%1$s” has ended.</string>
     <string name="removed_done">“%1$s” removed from the list.</string>
     <string name="licence_texts">Licence texts</string>
     <string name="licence_title_eupl">European Union Public Licence 1.2</string>
@@ -200,9 +202,6 @@
     <string name="shortcut_failed">Your home screen did not accept the shortcut.</string>
     <string name="shortcut_default">Report</string>
     <string name="shortcut_disabled">This study has ended.</string>
-    <string name="after_leave_title">Your answers so far</string>
-    <string name="after_leave_text">You have left the study. Your answers so far stay with the researchers unless you do anything else. You can delete them now, or later on this page with “Delete my answers”. Deleting cannot be undone.</string>
-    <string name="keep_answers">Keep my answers</string>
     <string name="save_failed">Could not save. Your filled questionnaire remains open; nothing you entered is lost.</string>
     <string name="queue_unreadable">Stored answers cannot be read. They have not been overwritten. Please contact the researchers.</string>
     <string name="studies_unreadable">Your studies on this phone cannot be opened right now. Nothing has been overwritten. Please try again in a moment; if it stays like this, restart the phone.</string>

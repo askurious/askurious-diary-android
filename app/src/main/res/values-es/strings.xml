@@ -47,10 +47,13 @@
     <string name="left">Ha abandonado este estudio.</string>
     <string name="left_pending">Su participación ha terminado en este dispositivo. Primero se envían las respuestas pendientes; después se informa al equipo de investigación de su salida. El estado seguirá pendiente hasta que se confirmen ambos pasos.</string>
     <string name="ended">El equipo de investigación ha finalizado este estudio.</string>
-    <string name="leave_study">Abandonar el estudio</string>
-    <string name="leave_confirm">¿Abandonar este estudio? No recibirá más preguntas. Las respuestas pendientes se enviarán antes de comunicar su salida. Sus respuestas permanecerán con el equipo de investigación, salvo que use «Borrar mis respuestas».</string>
     <string name="remove_from_list">Quitar de la lista</string>
     <string name="erase_answers">Borrar mis respuestas</string>
+    <string name="end_participation">Terminar la participación …</string>
+    <string name="end_title">¿Terminar su participación en «%1$s»?</string>
+    <string name="end_text">No recibirá más preguntas. ¿Qué debe pasar con sus respuestas hasta ahora?\n\nConservar: las respuestas pendientes se envían todavía y se quedan con el equipo de investigación. Puede borrarlas más tarde en esta página.\n\nBorrar: todas sus respuestas en este estudio se borran, también para el equipo de investigación, y no se pueden recuperar. El estudio desaparece de la aplicación.</string>
+    <string name="end_keep">Conservar respuestas y terminar</string>
+    <string name="end_erase">Borrar respuestas y terminar</string>
     <string name="erase_confirm">¿Borrar todas sus respuestas de este estudio? También se borran en el equipo de investigación y no se pueden recuperar. Después, el estudio desaparece de la aplicación.</string>
     <string name="erase">Borrar</string>
     <string name="notif_channel">Cuestionarios breves de sus estudios</string>
@@ -158,8 +161,7 @@
     <string name="exit_open_until">El periodo del estudio ha terminado. Responda todavía el cuestionario final (abierto hasta el %1$s).</string>
     <string name="fast_forward_spoken">Avance rápido, %1$d veces</string>
     <string name="join_code_hint">Figura debajo del código QR del estudio, p. ej. k7qm2x</string>
-    <string name="leave_title">¿Abandonar «%1$s»?</string>
-    <string name="left_done">Ha abandonado «%1$s».</string>
+    <string name="left_done">Su participación en «%1$s» ha terminado.</string>
     <string name="removed_done">«%1$s» se ha quitado de la lista.</string>
     <string name="licence_texts">Textos de licencia</string>
     <string name="licence_title_eupl">European Union Public Licence 1.2</string>
@@ -207,9 +209,6 @@
     <string name="shortcut_failed">Su pantalla de inicio no aceptó el acceso directo.</string>
     <string name="shortcut_default">Informar</string>
     <string name="shortcut_disabled">Este estudio ha terminado.</string>
-    <string name="after_leave_title">Sus respuestas hasta ahora</string>
-    <string name="after_leave_text">Ha abandonado el estudio. Sus respuestas hasta ahora se quedan con el equipo de investigación si no hace nada más. Puede borrarlas ahora o más tarde en esta página con «Borrar mis respuestas». El borrado no se puede deshacer.</string>
-    <string name="keep_answers">Conservar mis respuestas</string>
     <string name="save_failed">No se ha podido guardar. El cuestionario rellenado sigue abierto; no se ha perdido nada de lo que ha introducido.</string>
     <string name="queue_unreadable">No se pueden leer las respuestas guardadas. No se han sobrescrito. Póngase en contacto con el equipo de investigación.</string>
     <string name="studies_unreadable">Ahora mismo no se pueden abrir sus estudios en este teléfono. No se ha sobrescrito nada. Vuelva a intentarlo en un momento; si sigue igual, reinicie el teléfono.</string>

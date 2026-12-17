@@ -39,10 +39,13 @@
     <string name="left">您已退出此研究。</string>
     <string name="left_pending">您在此设备上的参与已结束。应用会先发送待传输的回答，再通知研究人员您已退出。两项操作均获确认前，此状态将保持待处理。</string>
     <string name="ended">研究人员已结束此研究。</string>
-    <string name="leave_study">退出研究</string>
-    <string name="leave_confirm">要退出此研究吗？您将不再收到问题。待传输的回答会先发送，然后才会报告您的退出。除非使用“删除我的回答”，否则您的回答将保留在研究人员处。</string>
     <string name="remove_from_list">从列表中移除</string>
     <string name="erase_answers">删除我的回答</string>
+    <string name="end_participation">结束参与 …</string>
+    <string name="end_title">要结束参与“%1$s”吗？</string>
+    <string name="end_text">您将不再收到问题。您之前的回答应如何处理？\n\n保留：仍在等待的回答会继续发送，并保留在研究人员处。您以后可以在此页面删除它们。\n\n删除：您在本研究中的所有回答都会被删除，研究人员处也会删除，且无法恢复。该研究将从应用中消失。</string>
+    <string name="end_keep">保留回答并结束</string>
+    <string name="end_erase">删除回答并结束</string>
     <string name="erase_confirm">要删除您在此研究中的全部回答吗？这些回答在研究人员处也会被删除，且无法恢复。随后该研究将从本应用中移除。</string>
     <string name="erase">删除</string>
     <string name="notif_channel">您的研究中的简短问卷</string>
@@ -144,8 +147,7 @@
     <string name="exit_open_until">研究期已结束。请您仍完成结束问卷（开放至 %1$s）。</string>
     <string name="fast_forward_spoken">快进 %1$d 倍</string>
     <string name="join_code_hint">印在研究二维码下方，例如 k7qm2x</string>
-    <string name="leave_title">要退出“%1$s”吗？</string>
-    <string name="left_done">已退出“%1$s”。</string>
+    <string name="left_done">您已结束参与“%1$s”。</string>
     <string name="removed_done">已从列表中移除“%1$s”。</string>
     <string name="licence_texts">许可证文本</string>
     <string name="licence_title_eupl">European Union Public Licence 1.2</string>
@@ -193,9 +195,6 @@
     <string name="shortcut_failed">您的主屏幕未接受此快捷方式。</string>
     <string name="shortcut_default">报告</string>
     <string name="shortcut_disabled">此研究已结束。</string>
-    <string name="after_leave_title">您目前的回答</string>
-    <string name="after_leave_text">您已退出研究。如果您不做其他操作，您目前的回答将保留在研究人员处。您可以现在删除它们，也可以稍后在此页面通过“删除我的回答”删除。删除后无法撤销。</string>
-    <string name="keep_answers">保留我的回答</string>
     <string name="save_failed">保存失败。您已填写的问卷仍保持打开，您输入的内容不会丢失。</string>
     <string name="queue_unreadable">无法读取已保存的答案。它们未被覆盖。请联系研究人员。</string>
     <string name="studies_unreadable">目前无法打开此手机上的研究。没有任何内容被覆盖。请稍后重试；如果问题仍然存在，请重启手机。</string>

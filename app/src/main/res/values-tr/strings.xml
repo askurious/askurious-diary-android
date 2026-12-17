@@ -43,10 +43,13 @@
     <string name="left">Bu çalışmadan ayrıldınız.</string>
     <string name="left_pending">Bu cihazdaki katılımınız sona erdi. Önce bekleyen yanıtlar gönderilir, ardından uygulama ayrıldığınızı araştırmacılara bildirir. Her iki adım onaylanana kadar durum beklemede kalır.</string>
     <string name="ended">Araştırmacılar bu çalışmayı sonlandırdı.</string>
-    <string name="leave_study">Çalışmadan ayrıl</string>
-    <string name="leave_confirm">Bu araştırmadan ayrılmak istiyor musunuz? Yeni soru almayacaksınız. Bekleyen yanıtlar, ayrıldığınız bildirilmeden önce gönderilecektir. “Yanıtlarımı sil” seçeneğini kullanmadığınız sürece yanıtlarınız araştırmacılarda kalır.</string>
     <string name="remove_from_list">Listeden kaldır</string>
     <string name="erase_answers">Yanıtlarımı sil</string>
+    <string name="end_participation">Katılımı sonlandır …</string>
+    <string name="end_title">“%1$s” çalışmasına katılımınız sonlandırılsın mı?</string>
+    <string name="end_text">Artık soru almayacaksınız. Şimdiye kadarki yanıtlarınıza ne olsun?\n\nSakla: bekleyen yanıtlar yine gönderilir ve araştırmacılarda kalır. Bunları daha sonra bu sayfada silebilirsiniz.\n\nSil: bu çalışmadaki tüm yanıtlarınız araştırmacılarda da silinir ve geri getirilemez. Çalışma uygulamadan kaldırılır.</string>
+    <string name="end_keep">Yanıtları sakla ve sonlandır</string>
+    <string name="end_erase">Yanıtları sil ve sonlandır</string>
     <string name="erase_confirm">Bu çalışmadaki tüm yanıtlarınız silinsin mi? Yanıtlar araştırmacılarda da silinir ve geri getirilemez. Ardından çalışma uygulamadan kaldırılır.</string>
     <string name="erase">Sil</string>
     <string name="notif_channel">Çalışmalarınızın kısa anketleri</string>
@@ -151,8 +154,7 @@
     <string name="exit_open_until">Çalışma dönemi sona erdi. Lütfen son anketi de yanıtlayın (%1$s tarihine kadar açık).</string>
     <string name="fast_forward_spoken">Hızlandırma, %1$d kat</string>
     <string name="join_code_hint">Çalışmanın QR kodunun altında yazar, ör. k7qm2x</string>
-    <string name="leave_title">“%1$s” çalışmasından ayrılınsın mı?</string>
-    <string name="left_done">“%1$s” çalışmasından ayrıldınız.</string>
+    <string name="left_done">“%1$s” çalışmasına katılımınız sona erdi.</string>
     <string name="removed_done">“%1$s” listeden kaldırıldı.</string>
     <string name="licence_texts">Lisans metinleri</string>
     <string name="licence_title_eupl">European Union Public Licence 1.2</string>
@@ -200,9 +202,6 @@
     <string name="shortcut_failed">Ana ekranınız kısayolu kabul etmedi.</string>
     <string name="shortcut_default">Bildir</string>
     <string name="shortcut_disabled">Bu çalışma sona erdi.</string>
-    <string name="after_leave_title">Şimdiye kadarki yanıtlarınız</string>
-    <string name="after_leave_text">Çalışmadan ayrıldınız. Başka bir şey yapmazsanız şimdiye kadarki yanıtlarınız araştırmacılarda kalır. Bunları şimdi veya daha sonra bu sayfada “Yanıtlarımı sil” ile silebilirsiniz. Silme işlemi geri alınamaz.</string>
-    <string name="keep_answers">Yanıtlarımı sakla</string>
     <string name="save_failed">Kaydedilemedi. Doldurduğunuz anket açık kalır; girdiğiniz hiçbir şey kaybolmadı.</string>
     <string name="queue_unreadable">Kayıtlı yanıtlar okunamıyor. Üzerlerine yazılmadı. Lütfen araştırmacılarla iletişime geçin.</string>
     <string name="studies_unreadable">Bu telefondaki çalışmalarınız şu anda açılamıyor. Hiçbir şeyin üzerine yazılmadı. Lütfen birazdan tekrar deneyin; sorun sürerse telefonu yeniden başlatın.</string>

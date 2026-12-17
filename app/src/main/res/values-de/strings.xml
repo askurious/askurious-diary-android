@@ -43,10 +43,13 @@
     <string name="left">Sie haben diese Studie verlassen.</string>
     <string name="left_pending">Auf diesem Gerät ist Ihre Teilnahme beendet. Wartende Antworten werden zuerst übertragen; danach teilt die App den Forschenden Ihren Austritt mit. Bis beides bestätigt ist, bleibt die Meldung ausstehend.</string>
     <string name="ended">Die Forschenden haben diese Studie beendet.</string>
-    <string name="leave_study">Studie verlassen</string>
-    <string name="leave_confirm">Diese Studie verlassen? Sie bekommen keine Fragen mehr. Wartende Antworten werden übertragen, bevor Ihr Austritt gemeldet wird. Ihre Antworten bleiben bei den Forschenden, außer Sie nutzen „Meine Antworten löschen“.</string>
     <string name="remove_from_list">Aus der Liste entfernen</string>
     <string name="erase_answers">Meine Antworten löschen</string>
+    <string name="end_participation">Teilnahme beenden …</string>
+    <string name="end_title">Teilnahme an „%1$s“ beenden?</string>
+    <string name="end_text">Sie bekommen keine Fragen mehr. Was soll mit Ihren bisherigen Antworten geschehen?\n\nBehalten: Wartende Antworten werden noch übertragen und bleiben bei den Forschenden. Löschen können Sie sie später auf dieser Seite.\n\nLöschen: Alle Ihre Antworten in dieser Studie werden gelöscht, auch bei den Forschenden, und lassen sich nicht wiederherstellen. Die Studie verschwindet aus der App.</string>
+    <string name="end_keep">Antworten behalten und beenden</string>
+    <string name="end_erase">Antworten löschen und beenden</string>
     <string name="erase_confirm">Alle Ihre Antworten in dieser Studie werden gelöscht, auch bei den Forschenden, und lassen sich nicht wiederherstellen. Die Studie verschwindet danach aus der App.</string>
     <string name="erase">Löschen</string>
     <string name="notif_channel">Kurzbefragungen der Studien</string>
@@ -151,8 +154,7 @@
     <string name="exit_open_until">Der Studienzeitraum ist vorbei. Bitte beantworten Sie noch die Abschlussbefragung (offen bis %1$s).</string>
     <string name="fast_forward_spoken">Zeitraffer, %1$d-fach</string>
     <string name="join_code_hint">Steht unter dem QR-Code der Studie, z. B. k7qm2x</string>
-    <string name="leave_title">„%1$s“ verlassen?</string>
-    <string name="left_done">„%1$s“ verlassen.</string>
+    <string name="left_done">Teilnahme an „%1$s“ beendet.</string>
     <string name="removed_done">„%1$s“ aus der Liste entfernt.</string>
     <string name="licence_texts">Lizenztexte</string>
     <string name="licence_title_eupl">European Union Public Licence 1.2</string>
@@ -200,9 +202,6 @@
     <string name="shortcut_failed">Der Startbildschirm hat die Verknüpfung nicht angenommen.</string>
     <string name="shortcut_default">Melden</string>
     <string name="shortcut_disabled">Diese Studie ist beendet.</string>
-    <string name="after_leave_title">Ihre bisherigen Antworten</string>
-    <string name="after_leave_text">Sie haben die Studie verlassen. Ihre bisherigen Antworten bleiben bei den Forschenden, wenn Sie nichts weiter tun. Sie können sie jetzt löschen oder später auf dieser Seite mit „Meine Antworten löschen“. Das Löschen lässt sich nicht rückgängig machen.</string>
-    <string name="keep_answers">Antworten behalten</string>
     <string name="save_failed">Speichern fehlgeschlagen. Ihr ausgefüllter Fragebogen bleibt geöffnet; Ihre Eingaben sind nicht verloren.</string>
     <string name="queue_unreadable">Gespeicherte Antworten können nicht gelesen werden. Sie wurden nicht überschrieben. Bitte wenden Sie sich an die Forschenden.</string>
     <string name="studies_unreadable">Ihre Studien auf diesem Telefon lassen sich gerade nicht öffnen. Es wurde nichts überschrieben. Bitte versuchen Sie es gleich noch einmal; bleibt es so, starten Sie das Telefon neu.</string>

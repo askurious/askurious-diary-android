@@ -165,7 +165,9 @@ Server side in the [Askurious](https://github.com/askurious/askurious) repositor
   A personal code someone already joined with is different: the server answers `"rejoin": true` and connects this phone to that same participation with a new secret (the phone used so far loses access); the app asks nothing, and opens the entry questionnaire only while it is not done.
   Whether such a code connects at any time or only after the researchers released it is set on the server; otherwise it answers `"used"`, and the app says to ask the research team.
 - **Deleting answers.**
-  "Delete my answers" on the page of every study (beside "Leave study" or "Remove from list") calls `POST /api/diary/v1/erase`: the server deletes all answers of this person in this study and the person; the app then removes the study.
+  While a study runs, its page has one way out, "End participation …": its dialog offers "Keep answers and end" (the leave, see above; answers still waiting are sent first) and "Delete answers and end", in the error colour.
+  After the end the page offers "Remove from list" and "Delete my answers", both in the error colour, since neither can be undone.
+  Deleting calls `POST /api/diary/v1/erase`: the server deletes all answers of this person in this study and the person; the app then removes the study.
   Deleting or removing a study from the list also deletes its queued answers, its kept pages and the log of its prompts.
   "Remove from list" asks first: with the study its secret goes, so its answers can no longer be deleted through the app; the question says so, and says when the exit questionnaire is still open.
 - **What stays on the phone.**

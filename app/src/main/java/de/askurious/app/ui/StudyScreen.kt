@@ -102,10 +102,9 @@ import java.util.Locale
 internal fun MainActivity.StudyScreen(study: Study, onBack: () -> Unit, snackbar: SnackbarHostState, say: Say) {
     val context = LocalContext.current
     // the questions survive turning the phone (rememberSaveable); a question still asks, nothing runs again by itself
-    var askErase by rememberSaveable { mutableStateOf(false) }
     // the module by its key: a Module cannot be saved, and a study synced meanwhile may have changed it
     var shortcutKey by rememberSaveable { mutableStateOf<String?>(null) }
-    var confirmLeave by rememberSaveable { mutableStateOf(false) }
+    var confirmEnd by rememberSaveable { mutableStateOf(false) }
     var confirmErase by rememberSaveable { mutableStateOf(false) }
     var confirmRemove by rememberSaveable { mutableStateOf(false) }
     var transmissions by rememberSaveable { mutableStateOf(false) }
@@ -207,17 +206,26 @@ internal fun MainActivity.StudyScreen(study: Study, onBack: () -> Unit, snackbar
             }
 
             SectionTitle(stringResource(R.string.participation_title))
-            if (study.status == "active" || study.status == "pending" || study.status == "paused") {
-                OutlinedButton(onClick = { confirmLeave = true }) { Text(stringResource(R.string.leave_study)) }
-            } else if (!study.leavePending) {
-                // a leave not yet told to the server keeps the study, so that the next sync can send it
-                OutlinedButton(onClick = { confirmRemove = true }) { Text(stringResource(R.string.remove_from_list)) }
+            // one way out while the study runs, with both choices for the answers in its dialog; after the end the
+            // study can go from the list, and its answers can still be deleted (UI/UX audit 2026-12-17, A01: three
+            // buttons with overlapping meanings). What cannot be undone is red, ending with the answers kept is not.
+            val running = study.status == "active" || study.status == "pending" || study.status == "paused"
+            if (running) {
+                OutlinedButton(onClick = { eraseError = null; confirmEnd = true }) { Text(stringResource(R.string.end_participation)) }
+            } else {
+                if (!study.leavePending) {
+                    // a leave not yet told to the server keeps the study, so that the next sync can send it
+                    OutlinedButton(
+                        onClick = { confirmRemove = true },
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                    ) { Text(stringResource(R.string.remove_from_list), color = MaterialTheme.colorScheme.error) }
+                }
+                // every study still holds its secret, so its answers can be deleted, also after the end
+                OutlinedButton(
+                    onClick = { eraseError = null; confirmErase = true },
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                ) { Text(stringResource(R.string.erase_answers), color = MaterialTheme.colorScheme.error) }
             }
-            // every study still holds its secret, so its answers can be deleted, also after the end
-            OutlinedButton(
-                onClick = { eraseError = null; confirmErase = true },
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
-            ) { Text(stringResource(R.string.erase_answers), color = MaterialTheme.colorScheme.error) }
             eraseError?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error) }
         }
     }
@@ -232,46 +240,25 @@ internal fun MainActivity.StudyScreen(study: Study, onBack: () -> Unit, snackbar
             },
         )
     }
-    if (confirmLeave) {
-        // the study in the title, the final button in the error colour, a word afterwards (audit A15)
-        AlertDialog(
-            onDismissRequest = { confirmLeave = false },
-            title = { Text(stringResource(R.string.leave_title, study.title)) },
-            text = {
-                GuardAgainstOverlays()
-                DialogText { Text(stringResource(R.string.leave_confirm)) }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmLeave = false
-                    model.leave(study)
-                    say(getString(R.string.left_done, study.title))
-                    // then what becomes of the answers, both choices alike (B12)
-                    askErase = true
-                }) { Text(stringResource(R.string.leave_study), color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = { TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.cancel)) } },
-        )
-    }
-    if (askErase) {
+    if (confirmEnd) {
+        // the study in the title; keeping and deleting as equal choices, neither one pressed on the participant (B12)
         AlertDialog(
             // not closed by a tap beside it while the server deletes
-            onDismissRequest = { if (!erasing) askErase = false },
-            title = { Text(stringResource(R.string.after_leave_title)) },
+            onDismissRequest = { if (!erasing) confirmEnd = false },
+            title = { Text(stringResource(R.string.end_title, study.title)) },
             text = {
                 GuardAgainstOverlays()
                 DialogText {
-                    Text(stringResource(R.string.after_leave_text))
+                    Text(stringResource(R.string.end_text))
                     if (erasing) Erasing()
                 }
             },
-            // keeping and deleting as equal choices, neither one pressed on the participant (B12)
             confirmButton = {
                 TextButton(enabled = !erasing, onClick = {
-                    // the question itself was the confirmation; the study stays after an error (its secret)
+                    // deleting takes the queued answers off the phone too; the study stays after an error (its secret)
                     eraseError = null
                     model.erase(study) { e ->
-                        askErase = false
+                        confirmEnd = false
                         if (e == null) {
                             say(getString(R.string.erased_done, study.title))
                             onBack()
@@ -280,9 +267,16 @@ internal fun MainActivity.StudyScreen(study: Study, onBack: () -> Unit, snackbar
                             say(eraseError!!, error = true)
                         }
                     }
-                }) { Text(stringResource(R.string.erase_answers), color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.end_erase), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(enabled = !erasing, onClick = { askErase = false }) { Text(stringResource(R.string.keep_answers)) } },
+            dismissButton = { FlowRow {
+                TextButton(enabled = !erasing, onClick = { confirmEnd = false }) { Text(stringResource(R.string.cancel)) }
+                TextButton(enabled = !erasing, onClick = {
+                    confirmEnd = false
+                    model.leave(study)
+                    say(getString(R.string.left_done, study.title))
+                }) { Text(stringResource(R.string.end_keep)) }
+            } },
         )
     }
     shortcutKey?.let { key -> study.modules.firstOrNull { it.key == key } }?.let { m -> ShortcutDialog(study, m, onDone = { shortcutKey = null }) }

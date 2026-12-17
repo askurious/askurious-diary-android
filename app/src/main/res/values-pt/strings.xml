@@ -47,10 +47,13 @@
     <string name="left">Saiu deste estudo.</string>
     <string name="left_pending">A participação terminou neste dispositivo. Primeiro são enviadas as respostas pendentes; depois a aplicação informa os investigadores da sua saída. O estado mantém-se pendente até à confirmação dos dois passos.</string>
     <string name="ended">A equipa de investigação terminou este estudo.</string>
-    <string name="leave_study">Sair do estudo</string>
-    <string name="leave_confirm">Sair deste estudo? Não receberá mais perguntas. As respostas pendentes serão enviadas antes de comunicar a sua saída. As respostas ficam com os investigadores, exceto se usar «Eliminar as minhas respostas».</string>
     <string name="remove_from_list">Remover da lista</string>
     <string name="erase_answers">Apagar as minhas respostas</string>
+    <string name="end_participation">Terminar a participação …</string>
+    <string name="end_title">Terminar a sua participação em «%1$s»?</string>
+    <string name="end_text">Não receberá mais perguntas. O que deve acontecer às suas respostas até agora?\n\nManter: as respostas em espera ainda são enviadas e ficam com os investigadores. Pode apagá-las mais tarde nesta página.\n\nApagar: todas as suas respostas neste estudo são apagadas, também junto dos investigadores, e não podem ser recuperadas. O estudo desaparece da aplicação.</string>
+    <string name="end_keep">Manter respostas e terminar</string>
+    <string name="end_erase">Apagar respostas e terminar</string>
     <string name="erase_confirm">Apagar todas as suas respostas neste estudo? Também são apagadas junto da equipa de investigação e não podem ser recuperadas. Depois, o estudo desaparece da aplicação.</string>
     <string name="erase">Apagar</string>
     <string name="notif_channel">Breves questionários dos seus estudos</string>
@@ -158,8 +161,7 @@
     <string name="exit_open_until">O período do estudo terminou. Responda ainda ao questionário final (aberto até %1$s).</string>
     <string name="fast_forward_spoken">Avanço rápido, %1$d vezes</string>
     <string name="join_code_hint">Encontra-se por baixo do código QR do estudo, p. ex. k7qm2x</string>
-    <string name="leave_title">Abandonar «%1$s»?</string>
-    <string name="left_done">Abandonou «%1$s».</string>
+    <string name="left_done">A sua participação em «%1$s» terminou.</string>
     <string name="removed_done">«%1$s» foi removido da lista.</string>
     <string name="licence_texts">Textos das licenças</string>
     <string name="licence_title_eupl">European Union Public Licence 1.2</string>
@@ -207,9 +209,6 @@
     <string name="shortcut_failed">O seu ecrã principal não aceitou o atalho.</string>
     <string name="shortcut_default">Relatar</string>
     <string name="shortcut_disabled">Este estudo terminou.</string>
-    <string name="after_leave_title">As suas respostas até agora</string>
-    <string name="after_leave_text">Saiu do estudo. As suas respostas até agora ficam com a equipa de investigação se não fizer mais nada. Pode apagá-las agora ou mais tarde nesta página com «Apagar as minhas respostas». A eliminação não pode ser desfeita.</string>
-    <string name="keep_answers">Manter as minhas respostas</string>
     <string name="save_failed">Não foi possível guardar. O questionário preenchido continua aberto; nada do que introduziu se perdeu.</string>
     <string name="queue_unreadable">Não é possível ler as respostas guardadas. Não foram substituídas. Contacte a equipa de investigação.</string>
     <string name="studies_unreadable">Neste momento não é possível abrir os seus estudos neste telefone. Nada foi substituído. Tente novamente dentro de instantes; se continuar, reinicie o telefone.</string>
