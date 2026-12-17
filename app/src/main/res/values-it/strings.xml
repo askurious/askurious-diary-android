@@ -47,10 +47,13 @@
     <string name="left">Ha lasciato questo studio.</string>
     <string name="left_pending">La partecipazione è terminata su questo dispositivo. Prima vengono inviate le risposte in attesa, poi viene comunicata la Sua uscita ai ricercatori. Lo stato resta in attesa finché entrambi i passaggi non sono confermati.</string>
     <string name="ended">Il gruppo di ricerca ha concluso questo studio.</string>
-    <string name="leave_study">Lascia lo studio</string>
-    <string name="leave_confirm">Lasciare questo studio? Non riceverà più domande. Le risposte in attesa saranno inviate prima di comunicare la Sua uscita. Le risposte restano presso i ricercatori, salvo che utilizzi «Elimina le mie risposte».</string>
     <string name="remove_from_list">Rimuovi dall’elenco</string>
     <string name="erase_answers">Cancella le mie risposte</string>
+    <string name="end_participation">Termina la partecipazione …</string>
+    <string name="end_title">Terminare la partecipazione a «%1$s»?</string>
+    <string name="end_text">Non riceverà più domande. Che cosa deve succedere alle Sue risposte finora?\n\nConservare: le risposte in attesa vengono ancora inviate e restano al gruppo di ricerca. Potrà cancellarle più tardi su questa pagina.\n\nCancellare: tutte le Sue risposte in questo studio vengono cancellate, anche presso il gruppo di ricerca, e non si possono recuperare. Lo studio scompare dall’app.</string>
+    <string name="end_keep">Conserva le risposte e termina</string>
+    <string name="end_erase">Cancella le risposte e termina</string>
     <string name="erase_confirm">Cancellare tutte le Sue risposte a questo studio? Verranno cancellate anche presso il gruppo di ricerca e non potranno essere recuperate. Lo studio verrà poi rimosso dall’app.</string>
     <string name="erase">Cancella</string>
     <string name="notif_channel">Brevi questionari dei Suoi studi</string>
@@ -158,8 +161,7 @@
     <string name="exit_open_until">Il periodo dello studio è terminato. Risponda ancora al questionario finale (aperto fino al %1$s).</string>
     <string name="fast_forward_spoken">Avanti veloce, %1$d volte</string>
     <string name="join_code_hint">È riportato sotto il codice QR dello studio, ad es. k7qm2x</string>
-    <string name="leave_title">Abbandonare «%1$s»?</string>
-    <string name="left_done">Ha abbandonato «%1$s».</string>
+    <string name="left_done">La Sua partecipazione a «%1$s» è terminata.</string>
     <string name="removed_done">«%1$s» rimosso dall’elenco.</string>
     <string name="licence_texts">Testi delle licenze</string>
     <string name="licence_title_eupl">European Union Public Licence 1.2</string>
@@ -207,9 +209,6 @@
     <string name="shortcut_failed">La schermata Home non ha accettato il collegamento.</string>
     <string name="shortcut_default">Segnala</string>
     <string name="shortcut_disabled">Questo studio è concluso.</string>
-    <string name="after_leave_title">Le Sue risposte finora</string>
-    <string name="after_leave_text">Ha lasciato lo studio. Le Sue risposte finora restano al gruppo di ricerca se non fa altro. Può cancellarle ora, oppure più tardi su questa pagina con «Cancella le mie risposte». La cancellazione non si può annullare.</string>
-    <string name="keep_answers">Conserva le mie risposte</string>
     <string name="save_failed">Salvataggio non riuscito. Il questionario compilato resta aperto; nulla di ciò che ha inserito è andato perso.</string>
     <string name="queue_unreadable">Le risposte salvate non possono essere lette. Non sono state sovrascritte. Contatti il gruppo di ricerca.</string>
     <string name="studies_unreadable">Al momento non è possibile aprire i suoi studi su questo telefono. Non è stato sovrascritto nulla. Riprovi tra poco; se il problema persiste, riavvii il telefono.</string>

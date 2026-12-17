@@ -51,10 +51,13 @@
     <string name="left">Zrezygnowano z udziału w tym badaniu.</string>
     <string name="left_pending">Udział na tym urządzeniu został zakończony. Najpierw wysyłane są oczekujące odpowiedzi, a następnie aplikacja informuje badaczy o rezygnacji. Status pozostaje oczekujący do potwierdzenia obu kroków.</string>
     <string name="ended">Badacze zakończyli to badanie.</string>
-    <string name="leave_study">Zrezygnuj z badania</string>
-    <string name="leave_confirm">Zrezygnować z udziału w badaniu? Nie będzie już kolejnych pytań. Oczekujące odpowiedzi zostaną wysłane przed zgłoszeniem rezygnacji. Odpowiedzi pozostaną u badaczy, chyba że użyjesz opcji „Usuń moje odpowiedzi”.</string>
     <string name="remove_from_list">Usuń z listy</string>
     <string name="erase_answers">Usuń moje odpowiedzi</string>
+    <string name="end_participation">Zakończ udział …</string>
+    <string name="end_title">Zakończyć udział w „%1$s”?</string>
+    <string name="end_text">Nie będą już przychodzić pytania. Co zrobić z dotychczasowymi odpowiedziami?\n\nZachowaj: oczekujące odpowiedzi zostaną jeszcze wysłane i pozostaną u badaczy. Można je później usunąć na tej stronie.\n\nUsuń: wszystkie odpowiedzi w tym badaniu zostaną usunięte, również u badaczy, i nie będzie można ich przywrócić. Badanie zniknie z aplikacji.</string>
+    <string name="end_keep">Zachowaj odpowiedzi i zakończ</string>
+    <string name="end_erase">Usuń odpowiedzi i zakończ</string>
     <string name="erase_confirm">Usunąć wszystkie odpowiedzi w tym badaniu? Zostaną usunięte również u badaczy i nie będzie można ich przywrócić. Badanie zniknie następnie z aplikacji.</string>
     <string name="erase">Usuń</string>
     <string name="notif_channel">Krótkie kwestionariusze z badań</string>
@@ -165,8 +168,7 @@
     <string name="exit_open_until">Okres badania się zakończył. Prosimy jeszcze wypełnić ankietę końcową (otwarta do %1$s).</string>
     <string name="fast_forward_spoken">Przyspieszenie, %1$d razy</string>
     <string name="join_code_hint">Znajduje się pod kodem QR badania, np. k7qm2x</string>
-    <string name="leave_title">Opuścić „%1$s”?</string>
-    <string name="left_done">Opuszczono „%1$s”.</string>
+    <string name="left_done">Zakończono udział w „%1$s”.</string>
     <string name="removed_done">Usunięto „%1$s” z listy.</string>
     <string name="licence_texts">Teksty licencji</string>
     <string name="licence_title_eupl">European Union Public Licence 1.2</string>
@@ -214,9 +216,6 @@
     <string name="shortcut_failed">Ekran główny nie przyjął skrótu.</string>
     <string name="shortcut_default">Zgłoś</string>
     <string name="shortcut_disabled">To badanie zostało zakończone.</string>
-    <string name="after_leave_title">Dotychczasowe odpowiedzi</string>
-    <string name="after_leave_text">Badanie zostało opuszczone. Jeśli nic więcej nie zostanie zrobione, dotychczasowe odpowiedzi pozostaną u badaczy. Można je usunąć teraz lub później na tej stronie przyciskiem „Usuń moje odpowiedzi”. Usunięcia nie można cofnąć.</string>
-    <string name="keep_answers">Zachowaj odpowiedzi</string>
     <string name="save_failed">Nie udało się zapisać. Wypełniony kwestionariusz pozostaje otwarty; żadne wprowadzone dane nie zostały utracone.</string>
     <string name="queue_unreadable">Nie można odczytać zapisanych odpowiedzi. Nie zostały nadpisane. Prosimy skontaktować się z badaczami.</string>
     <string name="studies_unreadable">Nie można teraz otworzyć badań zapisanych na tym telefonie. Nic nie zostało nadpisane. Prosimy spróbować ponownie za chwilę; jeśli problem się utrzymuje, prosimy uruchomić telefon ponownie.</string>

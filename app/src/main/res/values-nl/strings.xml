@@ -43,10 +43,13 @@
     <string name="left">U bent met dit onderzoek gestopt.</string>
     <string name="left_pending">Uw deelname is op dit apparaat beëindigd. Eerst worden wachtende antwoorden verzonden; daarna meldt de app uw vertrek aan de onderzoekers. Deze status blijft in afwachting totdat beide stappen zijn bevestigd.</string>
     <string name="ended">De onderzoekers hebben dit onderzoek beëindigd.</string>
-    <string name="leave_study">Stoppen met onderzoek</string>
-    <string name="leave_confirm">Dit onderzoek verlaten? U krijgt geen nieuwe vragen. Wachtende antwoorden worden verzonden voordat uw vertrek wordt gemeld. Uw antwoorden blijven bij de onderzoekers, tenzij u “Mijn antwoorden verwijderen” gebruikt.</string>
     <string name="remove_from_list">Uit de lijst verwijderen</string>
     <string name="erase_answers">Mijn antwoorden verwijderen</string>
+    <string name="end_participation">Deelname beëindigen …</string>
+    <string name="end_title">Uw deelname aan ‘%1$s’ beëindigen?</string>
+    <string name="end_text">U krijgt geen vragen meer. Wat moet er met uw antwoorden tot nu toe gebeuren?\n\nBewaren: antwoorden die nog wachten, worden nog verstuurd en blijven bij de onderzoekers. U kunt ze later op deze pagina verwijderen.\n\nVerwijderen: al uw antwoorden in dit onderzoek worden verwijderd, ook bij de onderzoekers, en zijn niet te herstellen. Het onderzoek verdwijnt uit de app.</string>
+    <string name="end_keep">Antwoorden bewaren en beëindigen</string>
+    <string name="end_erase">Antwoorden verwijderen en beëindigen</string>
     <string name="erase_confirm">Al uw antwoorden in dit onderzoek verwijderen? Ze worden ook bij de onderzoekers verwijderd en kunnen niet worden hersteld. Daarna verdwijnt het onderzoek uit de app.</string>
     <string name="erase">Verwijderen</string>
     <string name="notif_channel">Korte vragenlijsten van uw onderzoeken</string>
@@ -151,8 +154,7 @@
     <string name="exit_open_until">De onderzoeksperiode is voorbij. Vul nog de afsluitende vragenlijst in (open tot %1$s).</string>
     <string name="fast_forward_spoken">Versneld, %1$d keer</string>
     <string name="join_code_hint">Staat onder de QR-code van het onderzoek, bijv. k7qm2x</string>
-    <string name="leave_title">‘%1$s’ verlaten?</string>
-    <string name="left_done">U hebt ‘%1$s’ verlaten.</string>
+    <string name="left_done">Uw deelname aan ‘%1$s’ is beëindigd.</string>
     <string name="removed_done">‘%1$s’ uit de lijst verwijderd.</string>
     <string name="licence_texts">Licentieteksten</string>
     <string name="licence_title_eupl">European Union Public Licence 1.2</string>
@@ -200,9 +202,6 @@
     <string name="shortcut_failed">Uw startscherm heeft de snelkoppeling niet aangenomen.</string>
     <string name="shortcut_default">Melden</string>
     <string name="shortcut_disabled">Dit onderzoek is beëindigd.</string>
-    <string name="after_leave_title">Uw antwoorden tot nu toe</string>
-    <string name="after_leave_text">U hebt het onderzoek verlaten. Uw antwoorden tot nu toe blijven bij de onderzoekers als u verder niets doet. U kunt ze nu verwijderen, of later op deze pagina met ‘Mijn antwoorden verwijderen’. Verwijderen kan niet ongedaan worden gemaakt.</string>
-    <string name="keep_answers">Mijn antwoorden bewaren</string>
     <string name="save_failed">Opslaan mislukt. Uw ingevulde vragenlijst blijft open; niets van wat u hebt ingevoerd gaat verloren.</string>
     <string name="queue_unreadable">Opgeslagen antwoorden kunnen niet worden gelezen. Ze zijn niet overschreven. Neem contact op met de onderzoekers.</string>
     <string name="studies_unreadable">Uw studies op deze telefoon kunnen nu niet worden geopend. Er is niets overschreven. Probeer het zo opnieuw; blijft dit zo, start de telefoon dan opnieuw op.</string>

@@ -59,10 +59,13 @@
     <string name="left">لقد غادرت هذه الدراسة.</string>
     <string name="left_pending">انتهت مشاركتك على هذا الجهاز. تُرسل الإجابات المعلّقة أولاً، ثم يُبلغ التطبيق الباحثين بانسحابك. تبقى الحالة معلّقة حتى تأكيد الخطوتين.</string>
     <string name="ended">أنهى الباحثون هذه الدراسة.</string>
-    <string name="leave_study">مغادرة الدراسة</string>
-    <string name="leave_confirm">هل تريد مغادرة هذه الدراسة؟ لن تتلقى أسئلة جديدة. ستُرسل الإجابات المعلّقة قبل إبلاغ الباحثين بانسحابك. تبقى إجاباتك لدى الباحثين ما لم تستخدم «حذف إجاباتي».</string>
     <string name="remove_from_list">إزالة من القائمة</string>
     <string name="erase_answers">حذف إجاباتي</string>
+    <string name="end_participation">إنهاء المشاركة …</string>
+    <string name="end_title">إنهاء مشاركتك في «%1$s»؟</string>
+    <string name="end_text">لن تصلك أسئلة بعد الآن. ماذا تريد أن يحدث لإجاباتك السابقة؟\n\nالاحتفاظ: تُرسَل الإجابات المنتظرة وتبقى لدى الباحثين. يمكنك حذفها لاحقًا من هذه الصفحة.\n\nالحذف: تُحذف جميع إجاباتك في هذه الدراسة، لدى الباحثين أيضًا، ولا يمكن استعادتها. تختفي الدراسة من التطبيق.</string>
+    <string name="end_keep">الاحتفاظ بالإجابات والإنهاء</string>
+    <string name="end_erase">حذف الإجابات والإنهاء</string>
     <string name="erase_confirm">حذف جميع إجاباتك في هذه الدراسة؟ ستُحذف أيضًا لدى الباحثين ولا يمكن استعادتها. ثم تُزال الدراسة من التطبيق.</string>
     <string name="erase">حذف</string>
     <string name="notif_channel">الاستبيانات القصيرة لدراساتك</string>
@@ -179,8 +182,7 @@
     <string name="exit_open_until">انتهت فترة الدراسة. يُرجى مع ذلك الإجابة عن الاستبيان الختامي (متاح حتى %1$s).</string>
     <string name="fast_forward_spoken">تسريع %1$d ضعفًا</string>
     <string name="join_code_hint">مكتوب تحت رمز QR الخاص بالدراسة، مثل k7qm2x</string>
-    <string name="leave_title">مغادرة «%1$s»؟</string>
-    <string name="left_done">غادرت «%1$s».</string>
+    <string name="left_done">انتهت مشاركتك في «%1$s».</string>
     <string name="removed_done">تمت إزالة «%1$s» من القائمة.</string>
     <string name="licence_texts">نصوص التراخيص</string>
     <string name="licence_title_eupl">European Union Public Licence 1.2</string>
@@ -228,9 +230,6 @@
     <string name="shortcut_failed">لم تقبل شاشتك الرئيسية الاختصار.</string>
     <string name="shortcut_default">إبلاغ</string>
     <string name="shortcut_disabled">انتهت هذه الدراسة.</string>
-    <string name="after_leave_title">إجاباتك حتى الآن</string>
-    <string name="after_leave_text">لقد غادرت الدراسة. تبقى إجاباتك حتى الآن لدى الباحثين ما لم تفعل شيئًا آخر. يمكنك حذفها الآن، أو لاحقًا في هذه الصفحة عبر «حذف إجاباتي». لا يمكن التراجع عن الحذف.</string>
-    <string name="keep_answers">الاحتفاظ بإجاباتي</string>
     <string name="save_failed">تعذر الحفظ. يبقى استبيانك المعبأ مفتوحًا، ولن يضيع شيء مما أدخلته.</string>
     <string name="queue_unreadable">تعذرت قراءة الإجابات المحفوظة. لم تتم الكتابة فوقها. يُرجى التواصل مع الباحثين.</string>
     <string name="studies_unreadable">يتعذر فتح دراساتك على هذا الهاتف حاليًا. لم تتم الكتابة فوق أي شيء. يُرجى المحاولة مرة أخرى بعد قليل؛ وإذا استمر ذلك، فأعد تشغيل الهاتف.</string>
