@@ -114,22 +114,22 @@ kotlin {
 }
 
 dependencies {
-    implementation("androidx.core:core-ktx:1.17.0")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4")
     implementation("androidx.activity:activity-compose:1.11.0")
 
-    val composeBom = platform("androidx.compose:compose-bom:2026.06.01")
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.compose.ui:ui-tooling-preview")
-    implementation("com.google.android.material:material:1.13.0")
+    implementation("com.google.android.material:material:1.14.0")
     // the screens of MainActivity on a back stack with deep links, transitions and the predictive back gesture (UX
     // audit 2026-10-16, structure 1); 2.9 needs no newer Activity or Lifecycle than the app has
-    implementation("androidx.navigation:navigation-compose:2.9.8")
+    implementation("androidx.navigation:navigation-compose:2.10.2")
 
-    implementation("androidx.work:work-runtime-ktx:2.10.5")
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
     // the bridge of an entry as a message channel of the server's main frame only (audit 2026-10-13, AN-12)
     implementation("androidx.webkit:webkit:1.17.1")
     // QR codes without Google Play services
@@ -139,8 +139,8 @@ dependencies {
     implementation("com.google.zxing:core:3.5.4")
 
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.17")
+    testImplementation("org.robolectric:robolectric:4.18.1")
     // the real org.json for the unit tests (android.jar has only stubs): the test vectors of the random prompts
-    testImplementation("org.json:json:20260814")
+    testImplementation("org.json:json:20261213")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
